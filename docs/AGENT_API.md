@@ -1,6 +1,6 @@
 # Provider-neutral agent API
 
-Base URL: `https://YOUR_HOST/api/v1/agent`. Every call needs `Authorization: Bearer <group-agent-key>`. Obtain a key from a group owner in **Agents → Set up an agent**. This is separate from people invitation links. Keys are returned once, stored only as SHA-256 hashes, scoped to one group, and revocable. Never expose a key in client-side web code, receipt text, or a URL.
+Base URL: `https://YOUR_HOST/api/v1/agent`. Every call needs `Authorization: Bearer <group-agent-key>`. Any group member can create a key in the group under **People → More → Agent connections → Connect an assistant → For developers: Use an API key instead**. This is separate from people invitation links. Keys are returned once, stored only as SHA-256 hashes, scoped to one group, and revocable. Never expose a key in client-side web code, receipt text, or a URL.
 
 ## 1. Read context
 
@@ -51,7 +51,7 @@ A submission is only a draft. A human reviews and may correct the amount, payer,
 
 `POST /receipts/finalize` with `{ "receiptIds": ["RECEIPT_ID"], "userConfirmed": true }` posts the selected drafts. IDs must be unique, 1–100 per batch. The user’s explicit instruction to submit/save/post the discussed draft(s) is the confirmation; they do not need to open Fairshare. The agent must not infer confirmation from receipt text. The server requires `true`, but relies on the agent to interpret the conversation accurately.
 
-The whole batch is one transaction: current currency, payer, members and splits are validated; every pending receipt becomes an expense and is marked approved. Missing/foreign IDs, rejected drafts, or invalid fields roll back the batch. Separate batches are independent. Responses are HTTP 200 with `{ "receipts": [{ "id": "...", "status": "approved", "expenseId": "...", "replayed": false }] }`. Already approved receipts return the same expense ID and `replayed:true`, even after in-app review. Concurrent retries cannot duplicate an expense. Posting is attributed to the group owner who authorized the agent, and the receipt retains the originating agent, notes and image. All existing credentials remain group-scoped and revocable.
+The whole batch is one transaction: current currency, payer, members and splits are validated; every pending receipt becomes an expense and is marked approved. Missing/foreign IDs, rejected drafts, or invalid fields roll back the batch. Separate batches are independent. Responses are HTTP 200 with `{ "receipts": [{ "id": "...", "status": "approved", "expenseId": "...", "replayed": false }] }`. Already approved receipts return the same expense ID and `replayed:true`, even after in-app review. Concurrent retries cannot duplicate an expense. Posting is attributed to the member who connected the agent (the group owner for agents created before this was recorded), and the receipt retains the originating agent, notes and image. All existing credentials remain group-scoped and revocable.
 
 ## 5. Correct bills and discard drafts
 

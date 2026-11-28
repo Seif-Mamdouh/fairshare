@@ -1247,7 +1247,7 @@
       "post": {
         "operationId": "finalizeReceipts",
         "summary": "Post selected own drafts as expenses on explicit user instruction",
-        "description": "The user saying submit it or submit all is sufficient confirmation. Require explicit receipt IDs and userConfirmed=true. Each batch is atomic; validate current currency and members. Already approved receipts replay their existing expense IDs. Rejected receipts cannot be posted. Only this agent’s own receipts in its authorized group are accessible. Expense attribution uses the authorizing group owner; the receipt retains the agent identity, notes and image. The server relies on the agent to interpret user confirmation accurately.",
+        "description": "The user saying submit it or submit all is sufficient confirmation. Require explicit receipt IDs and userConfirmed=true. Each batch is atomic; validate current currency and members. Already approved receipts replay their existing expense IDs. Rejected receipts cannot be posted. Only this agent’s own receipts in its authorized group are accessible. Expense attribution uses the member who connected this agent; the receipt retains the agent identity, notes and image. The server relies on the agent to interpret user confirmation accurately.",
         "requestBody": {
           "required": true,
           "content": {

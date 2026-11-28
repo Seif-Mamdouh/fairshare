@@ -321,7 +321,7 @@ export function installOAuth(app: Express, d: Dependencies) {
       });
       const groups = (
         await db.query(
-          "SELECT id,name,currency FROM groups WHERE owner_id=$1 ORDER BY name",
+          "SELECT g.id,g.name,g.currency FROM groups g JOIN members m ON m.group_id=g.id WHERE m.user_id=$1 ORDER BY g.name",
           [u.id],
         )
       ).rows;
@@ -383,17 +383,17 @@ export function installOAuth(app: Express, d: Dependencies) {
         if (data.approve) {
           const g = (
             await tx.query(
-              "SELECT id FROM groups WHERE id=$1 AND owner_id=$2 FOR UPDATE",
+              "SELECT g.id FROM groups g JOIN members m ON m.group_id=g.id WHERE g.id=$1 AND m.user_id=$2 FOR UPDATE OF g",
               [data.groupId || "", u.id],
             )
           ).rows[0];
-          if (!g) invalid("access_denied", "Choose a group you own", 403);
+          if (!g) invalid("access_denied", "Choose a group you belong to", 403);
           const agentId = randomUUID(),
             grantId = randomUUID(),
             code = token("fac_");
           await tx.query(
-            "INSERT INTO agents(id,group_id,name,token_hash) VALUES($1,$2,$3,$4)",
-            [agentId, g.id, r.name, hash(token())],
+            "INSERT INTO agents(id,group_id,name,token_hash,created_by) VALUES($1,$2,$3,$4,$5)",
+            [agentId, g.id, r.name, hash(token()), u.id],
           );
           await tx.query(
             "INSERT INTO oauth_grants(id,client_id,user_id,agent_id,scope,resource,expires_at) VALUES($1,$2,$3,$4,$5,$6,now()+interval '30 days')",
@@ -462,7 +462,7 @@ export function installOAuth(app: Express, d: Dependencies) {
   async function grant(tx: Database, id: string, clientId: string) {
     return (
       await tx.query(
-        "SELECT g.* FROM oauth_grants g JOIN agents a ON a.id=g.agent_id JOIN groups p ON p.id=a.group_id WHERE g.id=$1 AND g.client_id=$2 AND g.revoked_at IS NULL AND g.expires_at>now() AND a.revoked_at IS NULL AND p.owner_id=g.user_id FOR UPDATE OF g",
+        "SELECT g.* FROM oauth_grants g JOIN agents a ON a.id=g.agent_id WHERE g.id=$1 AND g.client_id=$2 AND g.revoked_at IS NULL AND g.expires_at>now() AND a.revoked_at IS NULL AND EXISTS(SELECT 1 FROM members m WHERE m.group_id=a.group_id AND m.user_id=g.user_id) FOR UPDATE OF g",
         [id, clientId],
       )
     ).rows[0];
@@ -641,7 +641,7 @@ export function installOAuth(app: Express, d: Dependencies) {
     async authenticate(value: string) {
       return (
         await db.query(
-          "SELECT a.* FROM oauth_access_tokens t JOIN oauth_grants g ON g.id=t.grant_id JOIN agents a ON a.id=g.agent_id JOIN groups p ON p.id=a.group_id WHERE t.token_hash=$1 AND t.expires_at>now() AND g.expires_at>now() AND g.revoked_at IS NULL AND a.revoked_at IS NULL AND g.resource=$2 AND p.owner_id=g.user_id",
+          "SELECT a.* FROM oauth_access_tokens t JOIN oauth_grants g ON g.id=t.grant_id JOIN agents a ON a.id=g.agent_id WHERE t.token_hash=$1 AND t.expires_at>now() AND g.expires_at>now() AND g.revoked_at IS NULL AND a.revoked_at IS NULL AND g.resource=$2 AND EXISTS(SELECT 1 FROM members m WHERE m.group_id=a.group_id AND m.user_id=g.user_id)",
           [hash(value), resource],
         )
       ).rows[0];

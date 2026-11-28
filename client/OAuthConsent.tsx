@@ -111,9 +111,9 @@ export function OAuthConsent({
             </Text>
             <Text style={{ color: C.muted, lineHeight: 22 }}>
               Access lasts up to 30 days, with automatic token refresh. Revoke
-              it anytime in Group settings → Agent connections.
+              it anytime in the group under People → More → Agent connections.
             </Text>
-            <Text style={{ fontWeight: "600" }}>Choose a group you own</Text>
+            <Text style={{ fontWeight: "600" }}>Choose one of your groups</Text>
             {details.groups.map((g: any) => (
               <Pressable
                 key={g.id}
@@ -138,8 +138,8 @@ export function OAuthConsent({
             ))}
             {!details.groups.length && (
               <Text style={{ color: C.muted, lineHeight: 22 }}>
-                You don’t own a group yet. Cancel, create a group in Fairshare,
-                then start the connection again from your agent.
+                You aren’t in a group yet. Cancel, create or join a group in
+                Fairshare, then start the connection again from your agent.
               </Text>
             )}
             <Button

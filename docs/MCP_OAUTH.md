@@ -1,8 +1,14 @@
 # Browser authorization for MCP
 
-Fairshare supports OAuth authorization code + S256 PKCE at `https://fairshare-five-chi.vercel.app/api/mcp`. Add that URL to a compatible MCP client without a static Authorization header. Start Authenticate/Connect in the client; Fairshare opens in a browser, asks you to sign in with your existing phone/password, and lets you select one group you own. Only an explicit approval creates agent access. The browser returns an authorization code to the registered client callback; the client exchanges it and stores/refreshes its tokens. Fairshare does not receive a model-provider API key or account password.
+Fairshare supports OAuth authorization code + S256 PKCE at `https://fairshare-five-chi.vercel.app/api/mcp`. Add that URL to a compatible MCP client without a static Authorization header. Start Authenticate/Connect in the client; Fairshare opens in a browser, asks you to sign in with your existing phone/password, and lets you select one group you belong to. Only an explicit approval creates agent access. The browser returns an authorization code to the registered client callback; the client exchanges it and stores/refreshes its tokens. Fairshare does not receive a model-provider API key or account password.
 
-In Codex CLI:
+From the Fairshare app, any group member opens **People → More → Agent connections → Connect an assistant** and picks an app. No commands are needed:
+
+- **Connect to Claude** opens Claude's documented add-connector link (`https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Fairshare&connectorUrl=…`) in a new tab with Fairshare filled in. The user clicks Add, then Connect, and approves on the Fairshare consent screen.
+- **Connect to ChatGPT** copies the server URL and opens `https://chatgpt.com/plugins`, where the user presses +, chooses Add custom MCP server, pastes, picks OAuth and creates it. ChatGPT documents no prefill link, and some plans or workspaces need an admin to allow custom servers.
+- **Another app** shows the server URL with a Copy button.
+
+Developers can also add the server from a terminal. In Codex CLI:
 
 ```sh
 codex mcp add fairshare --url https://fairshare-five-chi.vercel.app/api/mcp
@@ -23,7 +29,7 @@ Then use `/mcp` to authenticate. Claude custom connector interfaces can use the 
 
 `receipts` grants ten MCP tools: read group/member context; submit, read, list, edit, reject and post the agent’s own drafts; read, edit and void their linked expenses when the user asks. Edits use current record revisions and preserve IDs. Existing authorizations gain these own-record management capabilities when the client refreshes its tool list. Posting updates group balances; a draft alone does not. No bank data, phone/password data, other agents’ receipts, or payments are accessible. `offline_access` is accepted as an authorization-server scope for compatible clients; it is not advertised as a protected-resource requirement. Refresh tokens are issued when the client registers the refresh_token grant. Consent clearly describes the 30-day grant and refresh behavior.
 
-Client names are self-declared, not verified provider identities. Consent displays the full registered callback address, requires an explicit group selection, and is shown on every authorization attempt. Only group owners can authorize or revoke agents. Use **Group settings → Agent connections → Revoke** to invalidate that connection's current access and refresh tokens immediately. Lost/revoked/expired connections must authorize again. Manual keys remain an advanced option for HTTP/stdio and backend agent runtimes.
+Client names are self-declared, not verified provider identities. Consent displays the full registered callback address, requires an explicit group selection, and is shown on every authorization attempt. Any group member can authorize an agent for a group they belong to. The member who connected an agent, or the group owner, can revoke it. Use **People → More → Agent connections → Revoke** in the group to invalidate that connection's current access and refresh tokens immediately. Access also stops working if the authorizing user is no longer a member of the group. Lost/revoked/expired connections must authorize again. Manual keys remain an advanced option for HTTP/stdio and backend agent runtimes.
 
 ## Endpoints and persistence
 

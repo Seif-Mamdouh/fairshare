@@ -152,16 +152,18 @@ export const mcpProviderGuides: Record<
   },
 };
 
-/** OAuth onboarding never embeds user credentials or an Authorization header. */
-export function oauthMcpConfiguration(origin: string, provider: string) {
-  const url = hostedMcpUrl(origin);
-  if (provider === "Codex")
-    return `codex mcp add fairshare --url ${url}\ncodex mcp login fairshare`;
-  if (provider === "Claude")
-    return `claude mcp add --transport http fairshare ${url}\n# Then open Claude Code and use /mcp to authenticate.`;
-  return JSON.stringify(
-    { mcpServers: { fairshare: { type: "http", url } } },
-    null,
-    2,
-  );
+/** Claude's documented add-custom-connector link: opens Customize > Connectors
+ * with the connector name and URL filled in; the user still clicks Add.
+ * https://claude.com/docs/connectors/building/directory-vs-custom */
+export const claudeConnectorsPage = "https://claude.ai/customize/connectors";
+export function claudeConnectorLink(origin: string) {
+  const params = new URLSearchParams({
+    modal: "add-custom-connector",
+    connectorName: "Fairshare",
+    connectorUrl: hostedMcpUrl(origin),
+  });
+  return claudeConnectorsPage + "?" + params.toString();
 }
+/** ChatGPT's page with "Add custom MCP server" (no prefill is documented).
+ * https://developers.openai.com/api/docs/guides/custom-mcp-server */
+export const chatgptConnectorsPage = "https://chatgpt.com/plugins";
