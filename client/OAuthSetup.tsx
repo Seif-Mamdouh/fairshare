@@ -1,77 +1,96 @@
 import React, { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Platform, Pressable, Text, View } from "react-native";
+import * as Linking from "expo-linking";
 import { appOrigin, copyText } from "./invitations";
 import { Button, C } from "./components";
 import { mono } from "./design";
-import { hostedMcpUrl, oauthMcpConfiguration } from "../shared/onboarding";
+import {
+  chatgptConnectorsPage,
+  claudeConnectorLink,
+  hostedMcpUrl,
+} from "../shared/onboarding";
 const link = {
   fontSize: 14,
   fontWeight: "600" as const,
   color: C.ink,
   textDecorationLine: "underline" as const,
 };
-export function OAuthSetup({ onManual }: { onManual: () => void }) {
-  const [provider, setProvider] = useState("Codex"),
-    [message, setMessage] = useState("");
-  const endpoint = hostedMcpUrl(appOrigin());
-  async function copy(value: string) {
+const muted = { color: C.muted, lineHeight: 23 };
+const heading = { fontSize: 15, fontWeight: "600" as const, color: C.ink };
+
+function openInNewTab(url: string) {
+  if (Platform.OS === "web") window.open(url, "_blank", "noopener,noreferrer");
+  else void Linking.openURL(url);
+}
+
+export function OAuthSetup({ onManual }: { onManual?: () => void }) {
+  const [message, setMessage] = useState("");
+  const origin = appOrigin();
+  const endpoint = hostedMcpUrl(origin);
+
+  // Start the copy before opening the tab so the browser still counts it as
+  // part of the same click.
+  async function copyThenOpen(url: string | null, done: string) {
+    const copying = copyText(endpoint);
+    if (url) openInNewTab(url);
     try {
-      await copyText(value);
-      setMessage("Copied. No private key is included.");
+      await copying;
+      setMessage(done);
     } catch (e) {
-      setMessage((e as Error).message);
+      setMessage(url ? done : (e as Error).message);
     }
   }
+
   return (
-    <View style={{ gap: 18 }}>
-      <Text style={{ color: C.muted, lineHeight: 23 }}>
-        Add this address to your assistant, then choose Connect. Your browser
-        opens Fairshare so you can pick a group and approve access. There is no
-        key to copy.
+    <View style={{ gap: 22 }}>
+      <Text style={muted}>
+        Pick the AI app you use. We open it with Fairshare ready to add. When it
+        asks you to sign in, Fairshare opens so you can pick this group and
+        approve. Nothing to install and no commands.
       </Text>
-      <View
-        style={{
-          flexDirection: "row",
-          borderBottomWidth: 1,
-          borderColor: C.rule,
-          gap: 24,
-        }}
-      >
-        {["Codex", "Claude", "Other MCP"].map((name) => (
-          <Pressable
-            key={name}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: provider === name }}
-            onPress={() => setProvider(name)}
-            style={{
-              paddingVertical: 10,
-              marginBottom: -1,
-              borderBottomWidth: 2,
-              borderColor: provider === name ? C.ink : "transparent",
-            }}
-          >
-            <Text
-              style={{
-                fontSize: 15,
-                fontWeight: provider === name ? "600" : "400",
-                color: provider === name ? C.ink : C.muted,
-              }}
-            >
-              {name === "Other MCP" ? "Something else" : name}
-            </Text>
-          </Pressable>
-        ))}
+
+      <View style={{ gap: 10 }}>
+        <Text style={heading}>Claude</Text>
+        <Button
+          label="Connect to Claude"
+          accessibilityLabel="Connect to Claude: opens Claude's connector settings with Fairshare filled in"
+          onPress={() =>
+            void copyThenOpen(
+              claudeConnectorLink(origin),
+              "Claude opened in a new tab with Fairshare filled in.",
+            )
+          }
+        />
+        <Text style={muted}>
+          Claude opens with Fairshare already filled in. Click Add, then
+          Connect, and approve on the Fairshare screen.
+        </Text>
       </View>
-      <View>
-        <Text
-          style={{
-            fontSize: 13,
-            fontWeight: "600",
-            color: C.muted,
-            marginBottom: 6,
-          }}
-        >
-          Server address
+
+      <View style={{ gap: 10 }}>
+        <Text style={heading}>ChatGPT</Text>
+        <Button
+          label="Connect to ChatGPT"
+          accessibilityLabel="Connect to ChatGPT: copies the Fairshare address and opens ChatGPT's plugin settings"
+          onPress={() =>
+            void copyThenOpen(
+              chatgptConnectorsPage,
+              "Fairshare address copied. ChatGPT opened in a new tab.",
+            )
+          }
+        />
+        <Text style={muted}>
+          We copy the Fairshare address for you. In ChatGPT, press +, choose Add
+          custom MCP server, paste the address, pick OAuth and create it. This
+          works in ChatGPT on the web, and some plans or work accounts need an
+          admin to allow it.
+        </Text>
+      </View>
+
+      <View style={{ gap: 8 }}>
+        <Text style={heading}>Another app</Text>
+        <Text style={muted}>
+          Add this address as a custom connector in its settings.
         </Text>
         <View
           style={{
@@ -95,74 +114,44 @@ export function OAuthSetup({ onManual }: { onManual: () => void }) {
           <Button
             quiet
             label="Copy"
-            accessibilityLabel="Copy MCP server URL"
-            onPress={() => void copy(endpoint)}
+            accessibilityLabel="Copy Fairshare connector address"
+            onPress={() => void copyThenOpen(null, "Address copied.")}
           />
         </View>
       </View>
-      {provider === "Codex" && (
-        <Text style={{ color: C.muted, lineHeight: 23 }}>
-          In Codex’s MCP settings, add an HTTP server with this address and sign
-          in. From the command line:
-        </Text>
-      )}
-      {provider === "Claude" && (
-        <Text style={{ color: C.muted, lineHeight: 23 }}>
-          In Claude, add a custom connector with this address and choose
-          Connect. In Claude Code:
-        </Text>
-      )}
-      {provider === "Other MCP" && (
-        <Text style={{ color: C.muted, lineHeight: 23 }}>
-          Any MCP client that supports OAuth works: add this address and start
-          authentication. If yours expects a saved key, use a manual key.
-        </Text>
-      )}
-      {provider !== "Other MCP" && (
-        <>
-          <Text
-            selectable
-            style={{
-              fontFamily: mono,
-              fontSize: 12,
-              lineHeight: 21,
-              backgroundColor: C.pale,
-              padding: 16,
-              borderRadius: 0,
-            }}
-          >
-            {oauthMcpConfiguration(appOrigin(), provider)}
-          </Text>
-          <View style={{ alignSelf: "flex-start", marginTop: -6 }}>
-            <Button
-              quiet
-              label="Copy commands"
-              accessibilityLabel="Copy setup commands"
-              onPress={() =>
-                void copy(oauthMcpConfiguration(appOrigin(), provider))
-              }
-            />
-          </View>
-        </>
-      )}
-      <Text style={{ color: C.muted, lineHeight: 23 }}>
-        Your assistant can read this group’s member names and draft expenses.
-        Nothing posts until you tell it to, and you can revoke access here at
-        any time.
-      </Text>
+
       {!!message && (
         <Text accessibilityLiveRegion="polite" style={{ color: C.green }}>
           {message}
         </Text>
       )}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Advanced: create manual key access"
-        onPress={onManual}
-        style={{ alignSelf: "flex-start" }}
-      >
-        <Text style={link}>Use a manual key instead</Text>
-      </Pressable>
+
+      <Text style={muted}>
+        Your assistant can read this group’s member names and draft expenses.
+        Nothing posts until you tell it to, and you can revoke access here at
+        any time.
+      </Text>
+
+      {onManual && (
+        <View
+          style={{
+            borderTopWidth: 1,
+            borderColor: C.rule,
+            paddingTop: 14,
+            gap: 6,
+          }}
+        >
+          <Text style={{ fontSize: 13, color: C.muted }}>For developers</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="For developers: create an API key"
+            onPress={onManual}
+            style={{ alignSelf: "flex-start" }}
+          >
+            <Text style={link}>Use an API key instead</Text>
+          </Pressable>
+        </View>
+      )}
     </View>
   );
 }

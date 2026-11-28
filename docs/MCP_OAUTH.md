@@ -2,7 +2,13 @@
 
 Fairshare supports OAuth authorization code + S256 PKCE at `https://fairshare-five-chi.vercel.app/api/mcp`. Add that URL to a compatible MCP client without a static Authorization header. Start Authenticate/Connect in the client; Fairshare opens in a browser, asks you to sign in with your existing phone/password, and lets you select one group you belong to. Only an explicit approval creates agent access. The browser returns an authorization code to the registered client callback; the client exchanges it and stores/refreshes its tokens. Fairshare does not receive a model-provider API key or account password.
 
-In Codex CLI:
+From the Fairshare app, any group member opens **People → More → Agent connections → Connect an assistant** and picks an app. No commands are needed:
+
+- **Connect to Claude** opens Claude's documented add-connector link (`https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Fairshare&connectorUrl=…`) in a new tab with Fairshare filled in. The user clicks Add, then Connect, and approves on the Fairshare consent screen.
+- **Connect to ChatGPT** copies the server URL and opens `https://chatgpt.com/plugins`, where the user presses +, chooses Add custom MCP server, pastes, picks OAuth and creates it. ChatGPT documents no prefill link, and some plans or workspaces need an admin to allow custom servers.
+- **Another app** shows the server URL with a Copy button.
+
+Developers can also add the server from a terminal. In Codex CLI:
 
 ```sh
 codex mcp add fairshare --url https://fairshare-five-chi.vercel.app/api/mcp

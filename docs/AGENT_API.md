@@ -1,6 +1,6 @@
 # Provider-neutral agent API
 
-Base URL: `https://YOUR_HOST/api/v1/agent`. Every call needs `Authorization: Bearer <group-agent-key>`. Any group member can create a key in the group under **People → More → Agent connections → Connect an assistant → Use a manual key instead**. This is separate from people invitation links. Keys are returned once, stored only as SHA-256 hashes, scoped to one group, and revocable. Never expose a key in client-side web code, receipt text, or a URL.
+Base URL: `https://YOUR_HOST/api/v1/agent`. Every call needs `Authorization: Bearer <group-agent-key>`. Any group member can create a key in the group under **People → More → Agent connections → Connect an assistant → For developers: Use an API key instead**. This is separate from people invitation links. Keys are returned once, stored only as SHA-256 hashes, scoped to one group, and revocable. Never expose a key in client-side web code, receipt text, or a URL.
 
 ## 1. Read context
 

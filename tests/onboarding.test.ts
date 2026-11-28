@@ -314,3 +314,26 @@ test("hosted provider configurations use header secrets and safe endpoint URLs",
   );
   assert.ok(!agentInstructions(origin).includes(key));
 });
+
+test("connect buttons open the providers' own pages with no commands", async () => {
+  const { claudeConnectorLink, chatgptConnectorsPage } =
+    await import("../shared/onboarding");
+  const link = new URL(claudeConnectorLink("https://fairshare.example"));
+  assert.equal(
+    link.origin + link.pathname,
+    "https://claude.ai/customize/connectors",
+  );
+  assert.equal(link.searchParams.get("modal"), "add-custom-connector");
+  assert.equal(link.searchParams.get("connectorName"), "Fairshare");
+  assert.equal(
+    link.searchParams.get("connectorUrl"),
+    "https://fairshare.example/api/mcp",
+  );
+  assert.ok(
+    link.search.includes(
+      "connectorUrl=https%3A%2F%2Ffairshare.example%2Fapi%2Fmcp",
+    ),
+  );
+  assert.equal(chatgptConnectorsPage, "https://chatgpt.com/plugins");
+  assert.throws(() => claudeConnectorLink("http://remote.example"));
+});
