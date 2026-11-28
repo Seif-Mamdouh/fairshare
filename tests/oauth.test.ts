@@ -594,3 +594,115 @@ test("official SDK discovers, registers, opens authorization, exchanges PKCE cod
     await s.close();
   }
 });
+
+test("any group member can connect an agent; only its connector or the owner can revoke it", async () => {
+  const s = await setup();
+  try {
+    const invite = (
+      await s.http
+        .get("/api/groups/" + s.owner.group.id)
+        .set(auth(s.owner.token))
+        .expect(200)
+    ).body.invite_token;
+    await s.http
+      .post("/api/groups/join")
+      .set(auth(s.other.token))
+      .send({ inviteToken: invite })
+      .expect(200);
+    const r = await s.http
+      .get("/api/oauth/authorize")
+      .query(s.params)
+      .expect(303);
+    const id = new URLSearchParams(new URL(r.headers.location).hash.slice(1)).get(
+      "oauth",
+    )!;
+    const consent = (
+      await s.http
+        .get("/api/oauth/consent/" + id)
+        .set(auth(s.other.token))
+        .expect(200)
+    ).body;
+    assert.deepEqual(
+      consent.groups.map((g: any) => g.id).sort(),
+      [s.owner.group.id, s.other.group.id].sort(),
+    );
+    const approved = new URL(
+      (
+        await s.http
+          .post("/api/oauth/consent/" + id)
+          .set(auth(s.other.token))
+          .send({
+            nonce: consent.nonce,
+            approve: true,
+            groupId: s.owner.group.id,
+          })
+          .expect(200)
+      ).body.redirectUrl,
+    );
+    const tokens = (
+      await s.exchange(approved.searchParams.get("code")!).expect(200)
+    ).body;
+    await s.mcp(tokens.access_token).expect(200);
+    const oauthAgent = (
+      await s.db.query(
+        "SELECT a.* FROM agents a JOIN oauth_grants g ON g.agent_id=a.id JOIN oauth_access_tokens t ON t.grant_id=g.id WHERE t.token_hash=$1",
+        [hash(tokens.access_token)],
+      )
+    ).rows[0];
+    assert.equal(oauthAgent.group_id, s.owner.group.id);
+    assert.equal(oauthAgent.created_by, s.other.user.id);
+    // A member can create a manual key too, but cannot revoke the owner's agent.
+    const memberKey = (
+      await s.http
+        .post(`/api/groups/${s.owner.group.id}/agents`)
+        .set(auth(s.other.token))
+        .send({ name: "Member key" })
+        .expect(201)
+    ).body;
+    const ownerKey = (
+      await s.http
+        .post(`/api/groups/${s.owner.group.id}/agents`)
+        .set(auth(s.owner.token))
+        .send({ name: "Owner key" })
+        .expect(201)
+    ).body;
+    const detail = (
+      await s.http
+        .get("/api/groups/" + s.owner.group.id)
+        .set(auth(s.other.token))
+        .expect(200)
+    ).body;
+    assert.equal(
+      detail.agents.find((a: any) => a.id === memberKey.id).created_by,
+      s.other.user.id,
+    );
+    await s.http
+      .delete(`/api/groups/${s.owner.group.id}/agents/${ownerKey.id}`)
+      .set(auth(s.other.token))
+      .expect(403);
+    await s.http
+      .delete(`/api/groups/${s.owner.group.id}/agents/${oauthAgent.id}`)
+      .set(auth(s.other.token))
+      .expect(200);
+    await s.mcp(tokens.access_token).expect(401);
+    // The owner can revoke any agent in the group, including a member's.
+    await s.http
+      .delete(`/api/groups/${s.owner.group.id}/agents/${memberKey.id}`)
+      .set(auth(s.owner.token))
+      .expect(200);
+    // Someone outside the group can neither create nor revoke agents there.
+    const outsider = (await s.http.post("/api/workspace").send({}).expect(201))
+      .body;
+    await s.http
+      .post(`/api/groups/${s.owner.group.id}/agents`)
+      .set(auth(outsider.token))
+      .send({ name: "Outsider" })
+      .expect(404);
+    await s.http
+      .delete(`/api/groups/${s.owner.group.id}/agents/${ownerKey.id}`)
+      .set(auth(outsider.token))
+      .expect(404);
+  } finally {
+    await s.close();
+  }
+});

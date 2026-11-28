@@ -270,8 +270,8 @@ test("complete API journey, authorization, receipt concurrency, and MCP", async 
     await http
       .post("/api/groups/" + gid + "/agents")
       .set(bearer(other))
-      .send({ name: "Denied" })
-      .expect(403);
+      .send({ name: "Member agent" })
+      .expect(201);
   });
   await t.test(
     "MCP handshake, tools, and real receipt submission",

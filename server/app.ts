@@ -890,7 +890,7 @@ export function createApp(
             "SELECT * FROM expenses WHERE group_id=$1 ORDER BY created_at DESC",
             "SELECT * FROM settlements WHERE group_id=$1 ORDER BY created_at DESC",
             "SELECT id,agent_id,source_id,payload,status,expense_id,created_at,(image_data IS NOT NULL) AS has_image FROM receipts WHERE group_id=$1 ORDER BY created_at DESC",
-            "SELECT a.id,a.name,a.created_at,a.revoked_at,a.last_used_at,g.expires_at AS authorization_expires_at FROM agents a LEFT JOIN oauth_grants g ON g.agent_id=a.id WHERE a.group_id=$1 ORDER BY a.created_at DESC",
+            "SELECT a.id,a.name,a.created_at,a.created_by,a.revoked_at,a.last_used_at,g.expires_at AS authorization_expires_at FROM agents a LEFT JOIN oauth_grants g ON g.agent_id=a.id WHERE a.group_id=$1 ORDER BY a.created_at DESC",
           ].map((q) => db.query(q, [g.id])),
         );
       const defaults =
@@ -1165,13 +1165,14 @@ export function createApp(
   app.post(
     "/api/groups/:id/agents",
     asyncRoute(async (req, res) => {
-      const { g } = await groupAccess(req, param(req, "id"), true);
+      // Any member can connect an agent; it is tied to the member who made it.
+      const { u, g } = await groupAccess(req, param(req, "id"));
       const name = nameSchema.parse(req.body.name);
       const key = token("fsa_");
       const id = uid();
       await db.query(
-        "INSERT INTO agents(id,group_id,name,token_hash) VALUES($1,$2,$3,$4)",
-        [id, g.id, name, hash(key)],
+        "INSERT INTO agents(id,group_id,name,token_hash,created_by) VALUES($1,$2,$3,$4,$5)",
+        [id, g.id, name, hash(key), u.id],
       );
       res.status(201).json({ id, name, key, groupId: g.id });
     }),
@@ -1179,7 +1180,17 @@ export function createApp(
   app.delete(
     "/api/groups/:id/agents/:agentId",
     asyncRoute(async (req, res) => {
-      const { g } = await groupAccess(req, param(req, "id"), true);
+      const { u, g } = await groupAccess(req, param(req, "id"));
+      const a = (
+        await db.query("SELECT created_by FROM agents WHERE id=$1 AND group_id=$2", [
+          param(req, "agentId"),
+          g.id,
+        ])
+      ).rows[0];
+      if (!a) fail(404, "Agent not found");
+      // The member who connected an agent, or the group owner, can revoke it.
+      if (a.created_by !== u.id && g.owner_id !== u.id)
+        fail(403, "Only the member who connected this agent or the group owner can revoke it");
       await db.query(
         "UPDATE agents SET revoked_at=now() WHERE id=$1 AND group_id=$2",
         [param(req, "agentId"), g.id],
@@ -1250,10 +1261,13 @@ export function createApp(
   ) {
     const data = finalizeReceiptsSchema.parse(raw);
     return db.transaction(async (tx) => {
+      // Posted expenses are attributed to the member who connected the agent
+      // (agents from before that was recorded fall back to the group owner).
       const group = (
-        await tx.query("SELECT owner_id,currency FROM groups WHERE id=$1", [
-          a.group_id,
-        ])
+        await tx.query(
+          "SELECT COALESCE(a.created_by,g.owner_id) AS author,g.currency FROM groups g JOIN agents a ON a.group_id=g.id WHERE g.id=$1 AND a.id=$2",
+          [a.group_id, a.id],
+        )
       ).rows[0];
       if (!group) fail(404, "Group not found");
       const results = new Map<
@@ -1288,7 +1302,7 @@ export function createApp(
           tx,
           a.group_id,
           expenseSchema.parse(original),
-          group.owner_id,
+          group.author,
         );
         await tx.query(
           "UPDATE receipts SET status='approved',expense_id=$1,reviewed_at=now() WHERE id=$2",

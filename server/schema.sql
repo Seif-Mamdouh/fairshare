@@ -46,3 +46,6 @@ CREATE INDEX IF NOT EXISTS oauth_access_grant_idx ON oauth_access_tokens(grant_i
 CREATE INDEX IF NOT EXISTS oauth_refresh_grant_idx ON oauth_refresh_tokens(grant_id);
 
 ALTER TABLE users ADD COLUMN IF NOT EXISTS clerk_user_id text UNIQUE;
+
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS created_by text REFERENCES users(id);
+UPDATE agents a SET created_by=COALESCE((SELECT o.user_id FROM oauth_grants o WHERE o.agent_id=a.id),(SELECT p.owner_id FROM groups p WHERE p.id=a.group_id)) WHERE a.created_by IS NULL;

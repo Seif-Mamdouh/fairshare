@@ -980,24 +980,23 @@ export function ExpenseHome({
                           Connect an AI assistant and it can draft expenses from
                           your receipts. Nothing posts until you say so.
                         </Text>
-                        {owner && (
-                          <View style={{ alignSelf: "flex-start" }}>
-                            <Button
-                              small
-                              secondary
-                              label="Connect an assistant"
-                              accessibilityLabel="Set up an agent"
-                              onPress={() => onOpen("Connect an agent")}
-                            />
-                          </View>
-                        )}{" "}
+                        <View style={{ alignSelf: "flex-start" }}>
+                          <Button
+                            small
+                            secondary
+                            label="Connect an assistant"
+                            accessibilityLabel="Set up an agent"
+                            onPress={() => onOpen("Connect an agent")}
+                          />
+                        </View>
                         {group.agents.map((a: any) => (
                           <View key={a.id} style={h.receipt}>
                             <Text style={h.rowTitle}>{a.name}</Text>
                             <Text style={h.small}>
                               {agentConnectionLabel(a)}
                             </Text>
-                            {owner && !a.revoked_at && (
+                            {(owner || a.created_by === user.id) &&
+                              !a.revoked_at && (
                               <View
                                 style={{
                                   flexDirection: "row",
