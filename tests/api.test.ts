@@ -298,7 +298,7 @@ test("complete API journey, authorization, receipt concurrency, and MCP", async 
       });
       try {
         await client.connect(transport);
-        assert.equal((await client.listTools()).tools.length, 10);
+        assert.equal((await client.listTools()).tools.length, 11);
         const context: any = await client.callTool({
           name: "get_group_context",
           arguments: {},

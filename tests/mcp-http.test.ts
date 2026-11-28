@@ -75,6 +75,7 @@ test("hosted MCP initializes and lists the same bounded tools without transport 
       .expect(202);
     const list = await s.post(key, rpc("tools/list")).expect(200);
     assert.deepEqual(list.body.result.tools.map((t: any) => t.name).sort(), [
+      "create_receipt_upload_link",
       "finalize_receipts",
       "get_group_context",
       "get_receipt_status",
@@ -1017,7 +1018,7 @@ test("production Vercel rewrite preserves authenticated MCP handshake", async ()
       202,
     );
     const discovered = await post(rpc("tools/list")).expect(200);
-    assert.equal(discovered.body.result.tools.length, 10);
+    assert.equal(discovered.body.result.tools.length, 11);
     await http.get("/api/mcp").set(auth(key)).expect(405);
     await http.delete("/api/mcp").set(auth(key)).expect(405);
     for (const query of ["token=not-a-credential", "path=mcp", "unexpected=1"])
@@ -1025,6 +1026,142 @@ test("production Vercel rewrite preserves authenticated MCP handshake", async ()
     await http.post("/api/mcp").send(init).expect(401);
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));
+    await s.db.close();
+  }
+});
+
+test("chat-app agents hand the user a one-time link to attach a receipt photo", async () => {
+  const s = await setup();
+  try {
+    const { agent, detail } = s.groups[0];
+    const other = s.groups[1].agent;
+    const payer = detail.members[0].id;
+    const png =
+      "data:image/png;base64," +
+      Buffer.from("89504e470d0a1a0a" + "00".repeat(32), "hex").toString(
+        "base64",
+      );
+    const receipt = (body: object) => ({
+      title: "Groceries",
+      amountMinor: 1250,
+      currency: "USD",
+      paidBy: payer,
+      splits: [{ memberId: payer, amountMinor: 1250 }],
+      category: "Other",
+      spentOn: "2026-11-28",
+      ...body,
+    });
+    const saved = (
+      await s.http
+        .post("/api/v1/agent/receipts")
+        .set(auth(agent.key))
+        .send(receipt({ sourceId: "photo-later" }))
+        .expect(201)
+    ).body;
+    const tool = async (key: string, args: object) =>
+      (
+        await s
+          .post(
+            key,
+            rpc("tools/call", {
+              name: "create_receipt_upload_link",
+              arguments: args,
+            }),
+          )
+          .expect(200)
+      ).body.result;
+    const created = await tool(agent.key, { receiptId: saved.id });
+    assert.notEqual(created.isError, true);
+    const link = JSON.parse(created.content[0].text);
+    assert.match(
+      link.uploadUrl,
+      /^https:\/\/[^#]+\/#upload=up_[A-Za-z0-9_-]{43}$/,
+    );
+    assert.ok(Date.parse(link.expiresAt) > Date.now());
+    const uploadToken = link.uploadUrl.split("#upload=")[1];
+
+    // Another agent cannot mint a link for this receipt.
+    const foreign = await tool(other.key, { receiptId: saved.id });
+    assert.equal(foreign.isError, true);
+    assert.equal(JSON.parse(foreign.content[0].text).status, 404);
+
+    const preview = (
+      await s.http
+        .post("/api/receipt-uploads/preview")
+        .send({ uploadToken })
+        .expect(200)
+    ).body;
+    assert.equal(preview.title, "Groceries");
+    assert.equal(preview.amountMinor, 1250);
+    assert.equal(preview.groupName, "First private group");
+
+    await s.http
+      .post("/api/receipt-uploads/submit")
+      .send({ uploadToken, imageData: "data:text/plain;base64,aGk=" })
+      .expect(400);
+    await s.http
+      .post("/api/receipt-uploads/submit")
+      .send({ uploadToken: "up_" + "A".repeat(43), imageData: png })
+      .expect(404);
+    await s.http
+      .post("/api/receipt-uploads/submit")
+      .send({ uploadToken, imageData: png })
+      .expect(200);
+
+    const status = (
+      await s.http
+        .get("/api/v1/agent/receipts/" + saved.id)
+        .set(auth(agent.key))
+        .expect(200)
+    ).body;
+    assert.equal(status.has_image, true);
+
+    // One-time: the link is spent and the receipt now has its photo.
+    await s.http
+      .post("/api/receipt-uploads/preview")
+      .send({ uploadToken })
+      .expect(404);
+    await s.http
+      .post("/api/receipt-uploads/submit")
+      .send({ uploadToken, imageData: png })
+      .expect(404);
+    const again = await tool(agent.key, { receiptId: saved.id });
+    assert.equal(JSON.parse(again.content[0].text).status, 409);
+
+    // Retrying the original submit without imageData is still a safe replay.
+    const replay = (
+      await s.http
+        .post("/api/v1/agent/receipts")
+        .set(auth(agent.key))
+        .send(receipt({ sourceId: "photo-later" }))
+        .expect(200)
+    ).body;
+    assert.equal(replay.replayed, true);
+
+    // Links expire after an hour.
+    const second = (
+      await s.http
+        .post("/api/v1/agent/receipts")
+        .set(auth(agent.key))
+        .send(receipt({ sourceId: "expires" }))
+        .expect(201)
+    ).body;
+    const late = (
+      await s.http
+        .post("/api/v1/agent/receipts/upload-link")
+        .set(auth(agent.key))
+        .send({ receiptId: second.id })
+        .expect(201)
+    ).body.uploadUrl.split("#upload=")[1];
+    await s.db.query(
+      "UPDATE receipt_upload_links SET expires_at=now()-interval '1 minute' WHERE receipt_id=$1",
+      [second.id],
+    );
+    await s.http
+      .post("/api/receipt-uploads/submit")
+      .send({ uploadToken: late, imageData: png })
+      .expect(404);
+  } finally {
     await s.db.close();
   }
 });

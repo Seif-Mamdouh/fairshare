@@ -39,7 +39,7 @@ export const listDraftsSchema = z
 export function createReceiptMcpServer(call: AgentCall) {
   const server = new McpServer({
     name: "fairshare-receipts",
-    version: "2.3.0",
+    version: "2.4.0",
   });
   server.registerTool(
     "get_group_context",
@@ -55,7 +55,7 @@ export function createReceiptMcpServer(call: AgentCall) {
     "submit_receipt",
     {
       description:
-        "Save a receipt draft. Reuse sourceId for identical retries; changed content with the same sourceId is rejected. Amounts and splits are integer minor units. To correct an existing draft, use update_receipt_draft; to correct a posted bill, use update_expense. Do not invent a new sourceId to bypass a conflict. This alone does not create an expense. When the user explicitly says 'submit it', 'save it', or 'submit all', follow this with finalize_receipts for the requested drafts; no separate visit to Fairshare is needed.",
+        "Save a receipt draft. Reuse sourceId for identical retries; changed content with the same sourceId is rejected. Amounts and splits are integer minor units. To correct an existing draft, use update_receipt_draft; to correct a posted bill, use update_expense. Do not invent a new sourceId to bypass a conflict. This alone does not create an expense. When the user explicitly says 'submit it', 'save it', or 'submit all', follow this with finalize_receipts for the requested drafts; no separate visit to Fairshare is needed. Attach the receipt photo as imageData (PNG, JPEG or WebP data URL, at most 1 MB) when you can read the image file. If you can see the photo but cannot pass its bytes, as in the Claude or ChatGPT chat apps, save the draft without imageData and then call create_receipt_upload_link so the user can attach the photo themselves.",
       inputSchema: receiptSchema.shape,
       annotations: {
         destructiveHint: false,
@@ -64,6 +64,21 @@ export function createReceiptMcpServer(call: AgentCall) {
       },
     },
     (data) => call("/receipts", "POST", data),
+  );
+  server.registerTool(
+    "create_receipt_upload_link",
+    {
+      description:
+        "Get a one-time link the user opens in their browser to attach a photo to one of this agent's receipts. Use it right after submit_receipt whenever you could not include imageData, for example in a chat app where you can see the photo but cannot send the file, and give the user the uploadUrl with a short line such as 'Tap this to add the receipt photo'. The link works once, for that receipt only, and expires after one hour; no sign-in is needed. Works for pending drafts and posted receipts that have no photo yet. get_receipt_status shows has_image=true once the user uploads.",
+      inputSchema: { receiptId: z.string().min(1).max(150) },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
+    },
+    (data) => call("/receipts/upload-link", "POST", data),
   );
   server.registerTool(
     "list_receipt_drafts",

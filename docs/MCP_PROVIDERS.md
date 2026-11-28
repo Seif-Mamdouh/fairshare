@@ -68,7 +68,7 @@ Include this object in the `tools` array of an xAI Responses API request from yo
   "server_url": "https://fairshare-five-chi.vercel.app/api/mcp",
   "server_label": "fairshare",
   "headers": { "Authorization": "Bearer REPLACE_WITH_YOUR_SAVED_KEY" },
-  "allowed_tools": ["get_group_context", "submit_receipt", "get_receipt_status", "list_receipt_drafts", "finalize_receipts", "list_receipts", "update_receipt_draft", "reject_receipt_draft", "update_expense", "void_expense"]
+  "allowed_tools": ["get_group_context", "submit_receipt", "get_receipt_status", "list_receipt_drafts", "finalize_receipts", "list_receipts", "update_receipt_draft", "reject_receipt_draft", "update_expense", "void_expense", "create_receipt_upload_link"]
 }
 ```
 
