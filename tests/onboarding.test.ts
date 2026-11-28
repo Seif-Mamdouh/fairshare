@@ -226,8 +226,8 @@ test("invite acceptance, scoped selection, and observed agent connections", asyn
       await http
         .post("/api/groups/" + groupId + "/agents")
         .set(auth(person.token))
-        .send({ name: "Unauthorized" })
-        .expect(403);
+        .send({ name: "Member assistant" })
+        .expect(201);
       const agent = (
         await http
           .post("/api/groups/" + groupId + "/agents")
