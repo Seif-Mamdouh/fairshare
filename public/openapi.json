@@ -1506,6 +1506,64 @@
           }
         }
       }
+    },
+    "/receipts/upload-link": {
+      "post": {
+        "summary": "Create a one-time photo upload link for one of this agent's receipts",
+        "description": "For agents that cannot send image bytes. Returns a link the user opens in a browser to attach the receipt photo. Works once, for this receipt only, for one hour; no sign-in needed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "receiptId"
+                ],
+                "properties": {
+                  "receiptId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Upload link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "uploadUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "instructions": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Receipt not found"
+          },
+          "409": {
+            "description": "Receipt is rejected or already has a photo"
+          }
+        }
+      }
     }
   }
 }

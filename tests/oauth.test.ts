@@ -574,7 +574,7 @@ test("official SDK discovers, registers, opens authorization, exchanges PKCE cod
         authProvider: provider,
       }),
     );
-    assert.equal((await client.listTools()).tools.length, 10);
+    assert.equal((await client.listTools()).tools.length, 11);
     const context: any = await client.callTool({
       name: "get_group_context",
       arguments: {},
@@ -587,7 +587,7 @@ test("official SDK discovers, registers, opens authorization, exchanges PKCE cod
     await s.db.query(
       "UPDATE oauth_access_tokens SET expires_at=now()-interval '1 second'",
     );
-    assert.equal((await client.listTools()).tools.length, 10);
+    assert.equal((await client.listTools()).tools.length, 11);
     assert.notEqual(tokens.refresh_token, oldRefresh);
   } finally {
     await client?.close();

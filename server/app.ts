@@ -62,6 +62,7 @@ export function createApp(
   } = {},
 ) {
   const app = express();
+  const issuer = oauthIssuer(options.oauthIssuer);
   app.disable("x-powered-by");
   // Vercel overwrites X-Forwarded-For; trust its single ingress hop only there.
   app.set("trust proxy", process.env.VERCEL === "1" ? 1 : false);
@@ -250,7 +251,7 @@ export function createApp(
         if (existing) {
           if (
             !isDeepStrictEqual(existing.payload, payload) ||
-            existing.image_data !== (imageData || null)
+            (imageData !== undefined && existing.image_data !== imageData)
           )
             fail(409, "sourceId already exists with different content");
           return { id: existing.id, status: existing.status, replayed: true };
@@ -1182,15 +1183,18 @@ export function createApp(
     asyncRoute(async (req, res) => {
       const { u, g } = await groupAccess(req, param(req, "id"));
       const a = (
-        await db.query("SELECT created_by FROM agents WHERE id=$1 AND group_id=$2", [
-          param(req, "agentId"),
-          g.id,
-        ])
+        await db.query(
+          "SELECT created_by FROM agents WHERE id=$1 AND group_id=$2",
+          [param(req, "agentId"), g.id],
+        )
       ).rows[0];
       if (!a) fail(404, "Agent not found");
       // The member who connected an agent, or the group owner, can revoke it.
       if (a.created_by !== u.id && g.owner_id !== u.id)
-        fail(403, "Only the member who connected this agent or the group owner can revoke it");
+        fail(
+          403,
+          "Only the member who connected this agent or the group owner can revoke it",
+        );
       await db.query(
         "UPDATE agents SET revoked_at=now() WHERE id=$1 AND group_id=$2",
         [param(req, "agentId"), g.id],
@@ -1350,6 +1354,111 @@ export function createApp(
       res.json(await finalizeAgentReceipts(await agent(req), req.body));
     }),
   );
+  const uploadTokenSchema = z.string().regex(/^up_[A-Za-z0-9_-]{43}$/);
+  const uploadLinkGone =
+    "This upload link has expired or was already used. Ask your assistant for a new one.";
+  /** A one-time, one-hour link that lets the user attach a photo to one of this
+   * agent's receipts from their own browser, for chat apps that cannot pass
+   * image bytes to a tool. */
+  async function createUploadLink(
+    a: { id: string; group_id: string },
+    raw: unknown,
+  ) {
+    const { receiptId } = z
+      .object({ receiptId: z.string().min(1).max(150) })
+      .strict()
+      .parse(raw);
+    const r = (
+      await db.query(
+        "SELECT id,status,(image_data IS NOT NULL) AS has_image FROM receipts WHERE id=$1 AND agent_id=$2 AND group_id=$3",
+        [receiptId, a.id, a.group_id],
+      )
+    ).rows[0];
+    if (!r) fail(404, "Receipt not found");
+    if (r.status === "rejected")
+      fail(409, "This receipt was rejected, so it does not need a photo");
+    if (r.has_image) fail(409, "This receipt already has a photo");
+    await limit("upload-link:" + a.id, 30);
+    const value = token("up_");
+    const link = (
+      await db.query(
+        "INSERT INTO receipt_upload_links(token_hash,receipt_id,expires_at) VALUES($1,$2,now()+interval '1 hour') RETURNING expires_at",
+        [hash(value), r.id],
+      )
+    ).rows[0];
+    return {
+      uploadUrl: issuer + "/#upload=" + value,
+      expiresAt: new Date(link.expires_at).toISOString(),
+      instructions:
+        "Give this link to the user and ask them to open it and take or choose a photo of the receipt. It works once, for this receipt only, for one hour. No sign-in is needed. Check get_receipt_status later: has_image becomes true once they upload.",
+    };
+  }
+  app.post(
+    "/api/v1/agent/receipts/upload-link",
+    asyncRoute(async (req, res) => {
+      res.status(201).json(await createUploadLink(await agent(req), req.body));
+    }),
+  );
+  app.post(
+    "/api/receipt-uploads/preview",
+    asyncRoute(async (req, res) => {
+      await limit("upload-preview:" + req.ip, 60);
+      const { uploadToken } = z
+        .object({ uploadToken: uploadTokenSchema })
+        .strict()
+        .parse(req.body);
+      const row = (
+        await db.query(
+          "SELECT l.expires_at,r.payload,g.name AS group_name FROM receipt_upload_links l JOIN receipts r ON r.id=l.receipt_id JOIN groups g ON g.id=r.group_id WHERE l.token_hash=$1 AND l.used_at IS NULL AND l.expires_at>now() AND r.image_data IS NULL AND r.status<>'rejected'",
+          [hash(uploadToken)],
+        )
+      ).rows[0];
+      if (!row) fail(404, uploadLinkGone);
+      res.json({
+        title: row.payload.title,
+        amountMinor: row.payload.amountMinor,
+        currency: row.payload.currency,
+        spentOn: row.payload.spentOn,
+        groupName: row.group_name,
+        expiresAt: new Date(row.expires_at).toISOString(),
+      });
+    }),
+  );
+  app.post(
+    "/api/receipt-uploads/submit",
+    asyncRoute(async (req, res) => {
+      await limit("upload-submit:" + req.ip, 20);
+      const { uploadToken, imageData } = z
+        .object({
+          uploadToken: uploadTokenSchema,
+          imageData: z.string().max(1_400_000),
+        })
+        .strict()
+        .parse(req.body);
+      verifyImage(imageData);
+      await db.transaction(async (tx) => {
+        const link = (
+          await tx.query(
+            "SELECT receipt_id FROM receipt_upload_links WHERE token_hash=$1 AND used_at IS NULL AND expires_at>now() FOR UPDATE",
+            [hash(uploadToken)],
+          )
+        ).rows[0];
+        if (!link) fail(404, uploadLinkGone);
+        const saved = (
+          await tx.query(
+            "UPDATE receipts SET image_data=$1 WHERE id=$2 AND image_data IS NULL AND status<>'rejected' RETURNING id",
+            [imageData, link.receipt_id],
+          )
+        ).rows[0];
+        if (!saved) fail(409, "This receipt already has a photo");
+        await tx.query(
+          "UPDATE receipt_upload_links SET used_at=now() WHERE token_hash=$1",
+          [hash(uploadToken)],
+        );
+      });
+      res.json({ ok: true });
+    }),
+  );
   for (const [path, action] of Object.entries({
     "/receipts/list": receiptManagement.list,
     "/receipts/update": receiptManagement.updateDraft,
@@ -1366,7 +1475,7 @@ export function createApp(
   }
   const oauth = installOAuth(app, {
     db,
-    issuer: oauthIssuer(options.oauthIssuer),
+    issuer,
     user,
     credential,
     limit,
@@ -1392,6 +1501,7 @@ export function createApp(
     finalize: finalizeAgentReceipts,
     status: agentReceiptStatus,
     management: receiptManagement,
+    uploadLink: createUploadLink,
   });
   installBanking(app, {
     db,

@@ -49,3 +49,6 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS clerk_user_id text UNIQUE;
 
 ALTER TABLE agents ADD COLUMN IF NOT EXISTS created_by text REFERENCES users(id);
 UPDATE agents a SET created_by=COALESCE((SELECT o.user_id FROM oauth_grants o WHERE o.agent_id=a.id),(SELECT p.owner_id FROM groups p WHERE p.id=a.group_id)) WHERE a.created_by IS NULL;
+
+CREATE TABLE IF NOT EXISTS receipt_upload_links (token_hash text PRIMARY KEY, receipt_id text NOT NULL REFERENCES receipts(id), expires_at timestamptz NOT NULL, used_at timestamptz, created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS receipt_upload_links_receipt_idx ON receipt_upload_links(receipt_id);

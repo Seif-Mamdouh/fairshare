@@ -29,6 +29,7 @@ import { PhoneEntry } from "./client/PhoneEntry";
 import { AccountAccess } from "./client/AccountAccess";
 import { ClerkGate, clerkSignOut } from "./client/clerk";
 import { OAuthConsent } from "./client/OAuthConsent";
+import { ReceiptUpload, receiptUploadToken } from "./client/ReceiptUpload";
 import { OAuthSetup } from "./client/OAuthSetup";
 import {
   appOrigin,
@@ -62,6 +63,9 @@ const today = () => {
   ].join("-");
 };
 export default function App() {
+  // A receipt photo link works without signing in or opening a workspace.
+  const uploadToken = receiptUploadToken();
+  if (uploadToken) return <ReceiptUpload uploadToken={uploadToken} />;
   return (
     <ClerkGate>
       <Main />

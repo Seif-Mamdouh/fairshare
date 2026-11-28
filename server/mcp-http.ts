@@ -15,6 +15,7 @@ type Dependencies = {
   drafts(agent: AgentIdentity, body: unknown): Promise<unknown>;
   finalize(agent: AgentIdentity, body: unknown): Promise<unknown>;
   status(agent: AgentIdentity, receiptId: string): Promise<unknown>;
+  uploadLink(agent: AgentIdentity, body: unknown): Promise<unknown>;
 };
 
 export function installMcp(app: Express, d: Dependencies) {
@@ -52,6 +53,7 @@ export function installMcp(app: Express, d: Dependencies) {
                 "/receipts": (body) => d.submit(agent, body),
                 "/receipts/drafts": (body) => d.drafts(agent, body),
                 "/receipts/finalize": (body) => d.finalize(agent, body),
+                "/receipts/upload-link": (body) => d.uploadLink(agent, body),
                 "/receipts/list": (body) => d.management.list(agent, body),
                 "/receipts/update": (body) =>
                   d.management.updateDraft(agent, body),
