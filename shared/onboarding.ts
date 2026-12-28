@@ -155,7 +155,7 @@ export const mcpProviderGuides: Record<
 /** Claude's documented add-custom-connector link: opens Customize > Connectors
  * with the connector name and URL filled in; the user still clicks Add.
  * https://claude.com/docs/connectors/building/directory-vs-custom */
-export const claudeConnectorsPage = "https://claude.ai/customize/connectors";
+const claudeConnectorsPage = "https://claude.ai/customize/connectors";
 export function claudeConnectorLink(origin: string) {
   const params = new URLSearchParams({
     modal: "add-custom-connector",

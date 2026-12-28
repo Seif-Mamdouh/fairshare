@@ -5,7 +5,7 @@ const base = (
   process.env.EXPO_PUBLIC_API_URL ||
   (Platform.OS === "web" && __DEV__ ? "http://localhost:3001" : "")
 ).replace(/\/$/, "");
-export async function restoreSession() {
+async function restoreSession() {
   if (Platform.OS !== "web")
     accessToken = (await SecureStore.getItemAsync("fairshare_session")) || "";
 }

@@ -2,7 +2,7 @@ import { createClerkClient, verifyToken } from "@clerk/backend";
 import { normalizePhone } from "./phone";
 
 /** The Clerk identity proven by a session token. */
-export type ClerkIdentity = { userId: string };
+type ClerkIdentity = { userId: string };
 /**
  * Resolves the Clerk user a session token belongs to, or null when the token is
  * invalid, expired, issued for another origin, or not an active session.
