@@ -20,11 +20,10 @@ async function setup() {
     .split(";")
     .filter((s) => s.trim()))
     await db.query(sql);
-  let app: ReturnType<typeof createApp>;
   const server = createServer((req, res) => app(req, res));
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const issuer = `http://127.0.0.1:${(server.address() as any).port}`;
-  app = createApp(db, { banking: null, oauthIssuer: issuer });
+  const app = createApp(db, { banking: null, oauthIssuer: issuer });
   const http = request(app),
     resource = issuer + "/api/mcp";
   async function user(name: string) {
@@ -613,9 +612,9 @@ test("any group member can connect an agent; only its connector or the owner can
       .get("/api/oauth/authorize")
       .query(s.params)
       .expect(303);
-    const id = new URLSearchParams(new URL(r.headers.location).hash.slice(1)).get(
-      "oauth",
-    )!;
+    const id = new URLSearchParams(
+      new URL(r.headers.location).hash.slice(1),
+    ).get("oauth")!;
     const consent = (
       await s.http
         .get("/api/oauth/consent/" + id)

@@ -1,0 +1,9 @@
+dist/
+node_modules/
+work/
+.expo/
+.vercel/
+.env*
+!.env.example
+*.log
+package-lock.json

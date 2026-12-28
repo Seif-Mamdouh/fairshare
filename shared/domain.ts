@@ -66,7 +66,7 @@ export function weightedSplit(
     remainder: (BigInt(amount) * BigInt(w.weight)) % total,
     i,
   }));
-  let left = amount - rows.reduce((n, w) => n + w.amountMinor, 0);
+  const left = amount - rows.reduce((n, w) => n + w.amountMinor, 0);
   const order = [...rows].sort((a, b) =>
     a.remainder === b.remainder
       ? a.i - b.i

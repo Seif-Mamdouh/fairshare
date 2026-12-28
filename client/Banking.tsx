@@ -12,7 +12,7 @@ const shortDate = (iso: string) =>
     day: "numeric",
   });
 const tidy = (raw: string) => {
-  const name = raw.replace(/[\s*\/#-]+$/, "").trim();
+  const name = raw.replace(/[\s*/#-]+$/, "").trim();
   if (/[a-z]/.test(name) || name.length <= 4) return name;
   return name.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase());
 };

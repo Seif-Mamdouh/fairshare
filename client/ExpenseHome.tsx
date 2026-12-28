@@ -908,42 +908,42 @@ export function ExpenseHome({
                             </Text>
                             {(owner || a.created_by === user.id) &&
                               !a.revoked_at && (
-                              <View
-                                style={{
-                                  flexDirection: "row",
-                                  gap: 10,
-                                  marginTop: 12,
-                                }}
-                              >
-                                <Button
-                                  small
-                                  secondary
-                                  label="Setup"
-                                  onPress={() =>
-                                    onOpen(
-                                      a.authorization_expires_at
-                                        ? "Connect an agent"
-                                        : "Set up agent",
-                                      {
-                                        agentId: a.id,
+                                <View
+                                  style={{
+                                    flexDirection: "row",
+                                    gap: 10,
+                                    marginTop: 12,
+                                  }}
+                                >
+                                  <Button
+                                    small
+                                    secondary
+                                    label="Setup"
+                                    onPress={() =>
+                                      onOpen(
+                                        a.authorization_expires_at
+                                          ? "Connect an agent"
+                                          : "Set up agent",
+                                        {
+                                          agentId: a.id,
+                                          name: a.name,
+                                        },
+                                      )
+                                    }
+                                  />
+                                  <Button
+                                    small
+                                    secondary
+                                    label="Revoke"
+                                    onPress={() =>
+                                      onOpen("Revoke agent", {
+                                        id: a.id,
                                         name: a.name,
-                                      },
-                                    )
-                                  }
-                                />
-                                <Button
-                                  small
-                                  secondary
-                                  label="Revoke"
-                                  onPress={() =>
-                                    onOpen("Revoke agent", {
-                                      id: a.id,
-                                      name: a.name,
-                                    })
-                                  }
-                                />
-                              </View>
-                            )}
+                                      })
+                                    }
+                                  />
+                                </View>
+                              )}
                           </View>
                         ))}
                       </View>

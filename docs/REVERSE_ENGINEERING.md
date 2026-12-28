@@ -4,13 +4,13 @@ Investigated 2026-11-08 using the requested [REA skill](https://github.com/morlu
 
 ## Evidence and boundary
 
-| Evidence | Observation | Limit |
-| --- | --- | --- |
-| App Store description | Describes groups, online expenses, balances, equal and unequal splits, debt simplification, recorded cash payments, categories, receipt storage/scanning, and mobile/web access. | Publisher statements, not measured runtime behavior. |
-| [Splitwise public site](https://www.splitwise.com/) | Separates balances, organizing expenses, adding expenses, and settling up; distinguishes receipt scanning and other Pro capabilities. | Public marketing experience only; no account was used. |
-| REA `binary_session` | Connected REA 6.7.0; no target open. Native Ghidra and Hopper engines are unavailable in this environment. | Capability inventory is not analysis of Splitwise. |
-| Local artifact search | No file path containing “Splitwise” was returned under `/Applications` or `~/Applications`. | Bounded search, not proof that no copy exists elsewhere. No IPA/APK was provided. |
-| REA static analysis | Analyzed three public JavaScript assets referenced by the Splitwise home page: 4,749 bytes; three parsed files; no parse failures. | Public landing-page assets only. Application coverage is partial and semantic coverage unknown. 377 semantic unknowns remain. No target JavaScript was executed. |
+| Evidence                                            | Observation                                                                                                                                                                      | Limit                                                                                                                                                            |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App Store description                               | Describes groups, online expenses, balances, equal and unequal splits, debt simplification, recorded cash payments, categories, receipt storage/scanning, and mobile/web access. | Publisher statements, not measured runtime behavior.                                                                                                             |
+| [Splitwise public site](https://www.splitwise.com/) | Separates balances, organizing expenses, adding expenses, and settling up; distinguishes receipt scanning and other Pro capabilities.                                            | Public marketing experience only; no account was used.                                                                                                           |
+| REA `binary_session`                                | Connected REA 6.7.0; no target open. Native Ghidra and Hopper engines are unavailable in this environment.                                                                       | Capability inventory is not analysis of Splitwise.                                                                                                               |
+| Local artifact search                               | No file path containing “Splitwise” was returned under `/Applications` or `~/Applications`.                                                                                      | Bounded search, not proof that no copy exists elsewhere. No IPA/APK was provided.                                                                                |
+| REA static analysis                                 | Analyzed three public JavaScript assets referenced by the Splitwise home page: 4,749 bytes; three parsed files; no parse failures.                                               | Public landing-page assets only. Application coverage is partial and semantic coverage unknown. 377 semantic unknowns remain. No target JavaScript was executed. |
 
 The REA application evidence ID is `ev_2f870af130ced76e1b5b418cd385c8e4283e0a58eb6c8180c6c4ac196de43805`. Its summary view is `ev_7ea0200c6da2056f95d3b67d6ff1aa7ce3b221236f8d4426f27d8c809e66f110`. The captured asset-tree SHA-256 is `d4fa120989483d68116706dd79a250e610a029d2bacace5f18f0d2126fd2345a`.
 
@@ -20,15 +20,15 @@ Local evidence is retained outside the deliverable source at `work/splitwise-evi
 
 The first column below derives from the public product descriptions. The implementation column is our own design, not recovered Splitwise architecture.
 
-| Reference behavior | Fairshare first version | Verification priority |
-| --- | --- | --- |
-| Groups and shared expenses | Account-backed groups with named members and invite joining | Group access cannot leak across users |
-| Equal/unequal expenses | Integer minor-unit amounts; equal or exact splits; one payer | Remainder distribution is deterministic and splits conserve the total |
-| Balances and simplified debts | Derive net balances and suggested transfers from expenses and settlements | Net group balance remains zero; payment direction is correct |
-| Settle up | Record money paid elsewhere | Never imply an in-app money transfer occurred |
-| Receipts | Attach optional receipt images and submit structured receipt drafts | Unreviewed submissions do not change balances |
-| History | Preserve voided expense history | Removing an expense reverses its balance effect without erasing the record |
-| Mobile and web | Shared Expo client; Expo web and Node API on Vercel; PostgreSQL on Neon | Web build and API tests; native compatibility requires later device validation |
+| Reference behavior            | Fairshare first version                                                   | Verification priority                                                          |
+| ----------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Groups and shared expenses    | Account-backed groups with named members and invite joining               | Group access cannot leak across users                                          |
+| Equal/unequal expenses        | Integer minor-unit amounts; equal or exact splits; one payer              | Remainder distribution is deterministic and splits conserve the total          |
+| Balances and simplified debts | Derive net balances and suggested transfers from expenses and settlements | Net group balance remains zero; payment direction is correct                   |
+| Settle up                     | Record money paid elsewhere                                               | Never imply an in-app money transfer occurred                                  |
+| Receipts                      | Attach optional receipt images and submit structured receipt drafts       | Unreviewed submissions do not change balances                                  |
+| History                       | Preserve voided expense history                                           | Removing an expense reverses its balance effect without erasing the record     |
+| Mobile and web                | Shared Expo client; Expo web and Node API on Vercel; PostgreSQL on Neon   | Web build and API tests; native compatibility requires later device validation |
 
 ## Agent extension
 

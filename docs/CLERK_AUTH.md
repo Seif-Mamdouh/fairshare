@@ -82,12 +82,12 @@ Not verified here: the Google round trip was not clicked through (it needs a rea
 
 ### Environment variables
 
-| Variable | Where | Purpose |
-| --- | --- | --- |
-| `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` | client, build time | Turns the Clerk sign-in panel on. Public by design. |
-| `CLERK_SECRET_KEY` | server only | Turns `POST /api/auth/clerk` on and verifies tokens. |
-| `CLERK_JWT_KEY` | server only, optional | PEM public key from **API keys → JWT public key**. Verifies without fetching Clerk's JWKS. |
-| `CLERK_AUTHORIZED_PARTIES` | server only, optional | Comma-separated web origins allowed in the token's `azp` claim. Defaults to `ALLOWED_ORIGINS` plus `OAUTH_ISSUER_URL`. |
+| Variable                            | Where                 | Purpose                                                                                                                |
+| ----------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` | client, build time    | Turns the Clerk sign-in panel on. Public by design.                                                                    |
+| `CLERK_SECRET_KEY`                  | server only           | Turns `POST /api/auth/clerk` on and verifies tokens.                                                                   |
+| `CLERK_JWT_KEY`                     | server only, optional | PEM public key from **API keys → JWT public key**. Verifies without fetching Clerk's JWKS.                             |
+| `CLERK_AUTHORIZED_PARTIES`          | server only, optional | Comma-separated web origins allowed in the token's `azp` claim. Defaults to `ALLOWED_ORIGINS` plus `OAUTH_ISSUER_URL`. |
 
 Locally, add the two keys to `.env` and restart both processes. Expo inlines `EXPO_PUBLIC_*` values when bundling; if the panel does not appear after adding the key, restart with `npx expo start --clear`. The web origin you open the app from (`http://localhost:8081` for `npm run dev`) must be an authorized party, which the default `ALLOWED_ORIGINS` already covers. For `npm run preview` (`http://localhost:3001`), add that origin to `ALLOWED_ORIGINS` or `CLERK_AUTHORIZED_PARTIES`. A rejected token is logged on the server with Clerk's reason, never with the token.
 
