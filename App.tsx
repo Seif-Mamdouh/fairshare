@@ -21,7 +21,6 @@ import * as Linking from "expo-linking";
 import { C, icon, Button, Field, Pills, Card, Tag } from "./client/components";
 import { expenseFromForm } from "./client/expense-form";
 import { Banking } from "./client/Banking";
-import { ExpenseSearch } from "./client/ExpenseInsights";
 import { ExpenseHome } from "./client/ExpenseHome";
 import { ExpenseEditor } from "./client/ExpenseEditor";
 import { AgentSetup } from "./client/AgentSetup";
@@ -785,17 +784,6 @@ function Main() {
                   <Button secondary label="Done" onPress={closeModal} />
                 </View>
               )}
-              {modal === "Search expenses" && (
-                <ExpenseSearch
-                  groups={summaries}
-                  onOpen={(g: any, e: any) =>
-                    void run(async () => {
-                      await selectGroup(g.id);
-                      open("Expense details", { expense: e });
-                    })
-                  }
-                />
-              )}
               {modal === "Banks" && (
                 <Banking
                   user={user}
@@ -1111,7 +1099,6 @@ function Main() {
                 !form.agentId &&
                 modal !== "Invitation link" &&
                 modal !== "Banks" &&
-                modal !== "Search expenses" &&
                 modal !== "Connect an agent" && (
                   <View style={{ marginTop: 24, gap: 12 }}>
                     <Button
