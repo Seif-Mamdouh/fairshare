@@ -10,7 +10,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { SignInPanel, clerkCard } from "./clerk";
-import { C, icon } from "./components";
+import { C } from "./components";
 import { Brand, Reveal, display, sans } from "./design";
 
 /** Landing colours: paper, ink, forest, and the pink of a shop receipt. */

@@ -30,7 +30,7 @@ async function setup(
   const db = await localDatabase();
   const schema = await readFile("server/schema.sql", "utf8");
   // Applied twice: the Clerk column must be an idempotent, additive migration.
-  for (const pass of [1, 2])
+  for (let pass = 0; pass < 2; pass++)
     for (const sql of schema.split(";").filter((s) => s.trim()))
       await db.query(sql);
   return { db, http: request(createApp(db, options)) };

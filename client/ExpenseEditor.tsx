@@ -5,7 +5,6 @@ import {
   TextInput,
   Pressable,
   StyleSheet,
-  ScrollView,
   Image,
 } from "react-native";
 import { C, icon, Button, Field, Pills } from "./components";
