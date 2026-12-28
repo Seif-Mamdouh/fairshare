@@ -10,7 +10,6 @@ import {
   StyleSheet,
   useWindowDimensions,
   ActivityIndicator,
-  Image,
   Platform,
 } from "react-native";
 import { WebPolish } from "./client/WebPolish";
@@ -39,11 +38,7 @@ import {
   rememberInvite,
   forgetInvite,
 } from "./client/invitations";
-import {
-  inviteTokenFrom,
-  inviteLink,
-  agentConnectionLabel,
-} from "./shared/onboarding";
+import { inviteTokenFrom, inviteLink } from "./shared/onboarding";
 import * as ImagePicker from "expo-image-picker";
 import { api, openWorkspace, saveSession, clearSession } from "./client/api";
 import {
@@ -51,7 +46,6 @@ import {
   parseMoney,
   equalSplit,
   currencies,
-  categories,
   type ExpenseInput,
 } from "./shared/domain";
 const today = () => {
@@ -79,8 +73,7 @@ function Main() {
     [boot, setBoot] = useState(true),
     [groups, setGroups] = useState<any[]>([]),
     [group, setGroup] = useState<any>(null),
-    [selected, setSelected] = useState(""),
-    [tab, setTab] = useState("Expenses");
+    [selected, setSelected] = useState("");
   const [summaries, setSummaries] = useState<any[]>([]);
   const [groupOpen, setGroupOpen] = useState(false);
   const [composeGroup, setComposeGroup] = useState("");
@@ -90,8 +83,7 @@ function Main() {
     [modal, setModal] = useState(""),
     [form, setForm] = useState<any>({}),
     [newKey, setNewKey] = useState(""),
-    [image, setImage] = useState(""),
-    [search, setSearch] = useState("");
+    [image, setImage] = useState("");
   const [pendingInvite, setPendingInvite] = useState<string | null>(null),
     [invitation, setInvitation] = useState<any>(null),
     [inviteError, setInviteError] = useState("");
@@ -132,7 +124,6 @@ function Main() {
       });
       await loadGroups(result.id);
       await dismissInvite();
-      setTab("Expenses");
       setGroupOpen(true);
       setNotice("You joined the group");
     });
@@ -217,7 +208,6 @@ function Main() {
     setNewKey("");
     setForm({});
     setImage("");
-    setSearch("");
     setError("");
     setNotice("");
     if (Platform.OS === "web") sessionStorage.removeItem("fairshare_bank_link");
@@ -238,7 +228,6 @@ function Main() {
       setNewKey("");
       setImage("");
       setGroupOpen(false);
-      setSearch("");
       if (Platform.OS === "web")
         sessionStorage.removeItem("fairshare_bank_link");
       await initializeWorkspace();
@@ -461,15 +450,7 @@ function Main() {
       }
     });
   }
-  const total =
-    group?.expenses
-      .filter((e: any) => !e.voided_at)
-      .reduce((sum: number, e: any) => sum + e.amount_minor, 0) || 0;
-  const pending =
-    group?.receipts.filter((r: any) => r.status === "pending") || [];
   const me = group?.members.find((m: any) => m.user_id === user?.id);
-  const myBalance = group?.balances[me?.id] || 0;
-  const owner = group?.owner_id === user?.id;
   const panel = wide;
   const isExpense = [
     "Add expense",
