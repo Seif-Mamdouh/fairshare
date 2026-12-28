@@ -20,7 +20,7 @@ import { tokenCache } from "@clerk/expo/token-cache";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { api } from "./api";
 import { Button, C, Field } from "./components";
-import { serif } from "./design";
+import { AuthHeading, AuthFeedback } from "./AuthCopy";
 
 /** Wraps the app once. `tokenCache` is SecureStore on native and unused on web. */
 export function ClerkRoot({
@@ -367,19 +367,7 @@ export function ClerkAccess({ onSession, onUsePhone }: Props) {
   );
   return (
     <View style={{ gap: 14 }}>
-      <Text
-        accessibilityRole="header"
-        style={{
-          fontFamily: serif,
-          color: C.ink,
-          fontSize: 32,
-          fontWeight: "400",
-          letterSpacing: -0.8,
-        }}
-      >
-        {title}
-      </Text>
-      <Text style={{ color: C.muted, lineHeight: 22 }}>{intro}</Text>
+      <AuthHeading title={title} intro={intro} />
       {!isLoaded ? (
         !slow && <ActivityIndicator color={C.green} />
       ) : isSignedIn ? (
@@ -499,16 +487,7 @@ export function ClerkAccess({ onSession, onUsePhone }: Props) {
           />
         </>
       )}
-      {!!error && (
-        <Text accessibilityRole="alert" style={{ color: C.red }}>
-          {error}
-        </Text>
-      )}
-      {!!notice && (
-        <Text accessibilityLiveRegion="polite" style={{ color: C.green }}>
-          {notice}
-        </Text>
-      )}
+      <AuthFeedback error={error} notice={notice} />
       <Button
         secondary
         label="Use phone number and password instead"

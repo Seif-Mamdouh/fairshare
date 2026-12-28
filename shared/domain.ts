@@ -229,6 +229,16 @@ export function simplifyDebts(net: Record<string, number>) {
   }
   return transfers;
 }
+export function formatMinorDecimal(amountMinor: number) {
+  return (amountMinor / 100).toFixed(2);
+}
+export function toIsoDate(date: Date) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
+}
 export function money(amount: number, currency = "USD") {
   return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(
     amount / 100,

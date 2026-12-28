@@ -11,7 +11,7 @@ import {
 import { C, icon, Button } from "./components";
 import { ExpenseCharts, ExpenseSearch } from "./ExpenseInsights";
 import { Brand, useEntrance, display, sans } from "./design";
-import { money } from "../shared/domain";
+import { money, formatMinorDecimal } from "../shared/domain";
 import {
   expenseImpact,
   overallBalances,
@@ -238,7 +238,7 @@ export function ExpenseHome({
                 onOpen("Record payment", {
                   from: t.from,
                   to: t.to,
-                  amount: (t.amountMinor / 100).toFixed(2),
+                  amount: formatMinorDecimal(t.amountMinor),
                 })
               }
             />

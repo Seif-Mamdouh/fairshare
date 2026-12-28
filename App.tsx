@@ -45,16 +45,11 @@ import {
   parseMoney,
   equalSplit,
   currencies,
+  formatMinorDecimal,
+  toIsoDate,
   type ExpenseInput,
 } from "./shared/domain";
-const today = () => {
-  const d = new Date();
-  return [
-    d.getFullYear(),
-    String(d.getMonth() + 1).padStart(2, "0"),
-    String(d.getDate()).padStart(2, "0"),
-  ].join("-");
-};
+const today = () => toIsoDate(new Date());
 export default function App() {
   // A receipt photo link works without signing in or opening a workspace.
   const uploadToken = receiptUploadToken();
@@ -401,7 +396,7 @@ function Main() {
     const p = r.payload;
     open("Review receipt", {
       title: p.title,
-      amount: (p.amountMinor / 100).toFixed(2),
+      amount: formatMinorDecimal(p.amountMinor),
       paidBy: p.paidBy,
       spentOn: p.spentOn,
       category: p.category,
@@ -414,7 +409,7 @@ function Main() {
       exact: Object.fromEntries(
         p.splits.map((x: any) => [
           x.memberId,
-          (x.amountMinor / 100).toFixed(2),
+          formatMinorDecimal(x.amountMinor),
         ]),
       ),
       receiptId: r.id,

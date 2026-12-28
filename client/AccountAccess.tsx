@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import { Text, View } from "react-native";
-import { serif } from "./design";
+import { AuthHeading, AuthFeedback } from "./AuthCopy";
 import { api } from "./api";
 import { Button, C, Field } from "./components";
 export function AccountAccess({ user, onSession, onSignOut }: any) {
@@ -51,33 +51,26 @@ export function AccountAccess({ user, onSession, onSignOut }: any) {
   }
   return (
     <View style={{ gap: 14 }}>
-      <Text
-        accessibilityRole="header"
-        style={{
-          fontFamily: serif,
-          color: C.ink,
-          fontSize: 32,
-          fontWeight: "400",
-          letterSpacing: -0.8,
-        }}
-      >
-        {manage
-          ? "Account sign-in"
-          : login
-            ? "Welcome back"
-            : user.phone_e164
-              ? "Sign in from any device"
-              : "Create your account"}
-      </Text>
-      <Text style={{ color: C.muted, lineHeight: 22 }}>
-        {manage
-          ? "Use your phone number and password to open this same account on any device."
-          : login
-            ? "Sign in with your phone number and password to access your groups and expenses."
-            : user.phone_e164
-              ? "Set a password for your existing account. Your groups, expenses and bank connections stay with you."
-              : "Choose a password so you can return to the same account from any device. No text-message code is needed."}
-      </Text>
+      <AuthHeading
+        title={
+          manage
+            ? "Account sign-in"
+            : login
+              ? "Welcome back"
+              : user.phone_e164
+                ? "Sign in from any device"
+                : "Create your account"
+        }
+        intro={
+          manage
+            ? "Use your phone number and password to open this same account on any device."
+            : login
+              ? "Sign in with your phone number and password to access your groups and expenses."
+              : user.phone_e164
+                ? "Set a password for your existing account. Your groups, expenses and bank connections stay with you."
+                : "Choose a password so you can return to the same account from any device. No text-message code is needed."
+        }
+      />
       {!manage && (
         <Field
           label="Phone number"
@@ -137,16 +130,7 @@ export function AccountAccess({ user, onSession, onSignOut }: any) {
           />
         </>
       )}
-      {!!error && (
-        <Text accessibilityRole="alert" style={{ color: C.red }}>
-          {error}
-        </Text>
-      )}
-      {!!notice && (
-        <Text accessibilityLiveRegion="polite" style={{ color: C.green }}>
-          {notice}
-        </Text>
-      )}
+      <AuthFeedback error={error} notice={notice} />
       <Button
         label={
           busy

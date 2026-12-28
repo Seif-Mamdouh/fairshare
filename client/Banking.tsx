@@ -18,7 +18,7 @@ const tidy = (raw: string) => {
 };
 import { PlaidConnect } from "./PlaidConnect";
 import { ExpenseEditor } from "./ExpenseEditor";
-import { money } from "../shared/domain";
+import { money, formatMinorDecimal } from "../shared/domain";
 export function Banking({ user, groups, onImported }: any) {
   const [state, setState] = useState<any>(null),
     [transactions, setTransactions] = useState<any[]>([]),
@@ -57,7 +57,7 @@ export function Banking({ user, groups, onImported }: any) {
     setGroup(g);
     setForm({
       title: t.name,
-      amount: (t.amount_minor / 100).toFixed(2),
+      amount: formatMinorDecimal(t.amount_minor),
       paidBy: g.members.find((m: any) => m.user_id === user.id)?.id,
       spentOn: t.spent_on,
       category: "Other",

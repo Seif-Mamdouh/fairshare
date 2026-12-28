@@ -467,6 +467,16 @@ export function installOAuth(app: Express, d: Dependencies) {
       )
     ).rows[0];
   }
+  async function revokeGrantFamily(
+    tx: Database,
+    grantId: string,
+    agentId: string,
+  ) {
+    await tx.query("UPDATE oauth_grants SET revoked_at=now() WHERE id=$1", [
+      grantId,
+    ]);
+    await tx.query("UPDATE agents SET revoked_at=now() WHERE id=$1", [agentId]);
+  }
   async function issue(tx: Database, g: any, client: any) {
     const access = token("foa_"),
       refresh = client.grant_types.includes("refresh_token")
@@ -538,13 +548,7 @@ export function installOAuth(app: Express, d: Dependencies) {
               "Code is invalid, expired, or already used",
             );
           if (c.consumed_at) {
-            await tx.query(
-              "UPDATE oauth_grants SET revoked_at=now() WHERE id=$1",
-              [g.id],
-            );
-            await tx.query("UPDATE agents SET revoked_at=now() WHERE id=$1", [
-              g.agent_id,
-            ]);
+            await revokeGrantFamily(tx, g.id, g.agent_id);
             return null;
           }
           if (req.body.scope && req.body.scope !== g.scope)
@@ -584,13 +588,7 @@ export function installOAuth(app: Express, d: Dependencies) {
         if (!g) invalid("invalid_grant", "Refresh token is invalid or expired");
         if (t.consumed_at) {
           // Commit revocation even when returning an error for a replayed refresh token.
-          await tx.query(
-            "UPDATE oauth_grants SET revoked_at=now() WHERE id=$1",
-            [g.id],
-          );
-          await tx.query("UPDATE agents SET revoked_at=now() WHERE id=$1", [
-            g.agent_id,
-          ]);
+          await revokeGrantFamily(tx, g.id, g.agent_id);
           return null;
         }
         if (req.body.scope && req.body.scope !== g.scope)
@@ -623,15 +621,7 @@ export function installOAuth(app: Express, d: Dependencies) {
             [client.id, value],
           )
         ).rows[0];
-        if (g) {
-          await tx.query(
-            "UPDATE oauth_grants SET revoked_at=now() WHERE id=$1",
-            [g.id],
-          );
-          await tx.query("UPDATE agents SET revoked_at=now() WHERE id=$1", [
-            g.agent_id,
-          ]);
-        }
+        if (g) await revokeGrantFamily(tx, g.id, g.agent_id);
       });
       res.status(200).json({});
     }),

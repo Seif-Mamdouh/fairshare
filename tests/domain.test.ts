@@ -7,7 +7,18 @@ import {
   balances,
   simplifyDebts,
   expenseSchema,
+  formatMinorDecimal,
+  toIsoDate,
 } from "../shared/domain";
+test("minor-unit form values retain two decimal places without grouping", () => {
+  assert.equal(formatMinorDecimal(123405), "1234.05");
+  assert.equal(formatMinorDecimal(-9), "-0.09");
+  assert.equal(formatMinorDecimal(0), "0.00");
+});
+test("calendar inputs use the date's local day", () => {
+  assert.equal(toIsoDate(new Date(2026, 0, 9, 23, 59)), "2026-01-09");
+  assert.equal(toIsoDate(new Date(2024, 1, 29)), "2024-02-29");
+});
 test("money stays exact and rejects ambiguous input", () => {
   assert.equal(parseMoney("0.29"), 29);
   assert.equal(parseMoney("12.3"), 1230);

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text, Pressable } from "react-native";
 import { Button, Field, Pills, C } from "./components";
 import { sans, display } from "./design";
-import { money, parseMoney, categories } from "../shared/domain";
+import { money, parseMoney, categories, toIsoDate } from "../shared/domain";
 import { filterExpenses, spendingSummary } from "../shared/insights";
 const head = {
   fontSize: 15,
@@ -171,24 +171,28 @@ export function ExpenseCharts({ group }: any) {
             accessibilityRole="button"
             accessibilityState={{ selected: period === v }}
             onPress={() => {
-              const now = new Date(),
-                iso = (d: Date) =>
-                  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+              const now = new Date();
               setPeriod(v);
               if (v === "All time") {
                 setFrom("");
                 setTo("");
               } else if (v === "This month") {
-                setFrom(iso(new Date(now.getFullYear(), now.getMonth(), 1)));
-                setTo(iso(new Date(now.getFullYear(), now.getMonth() + 1, 0)));
+                setFrom(
+                  toIsoDate(new Date(now.getFullYear(), now.getMonth(), 1)),
+                );
+                setTo(
+                  toIsoDate(new Date(now.getFullYear(), now.getMonth() + 1, 0)),
+                );
               } else if (v === "Last month") {
                 setFrom(
-                  iso(new Date(now.getFullYear(), now.getMonth() - 1, 1)),
+                  toIsoDate(new Date(now.getFullYear(), now.getMonth() - 1, 1)),
                 );
-                setTo(iso(new Date(now.getFullYear(), now.getMonth(), 0)));
+                setTo(
+                  toIsoDate(new Date(now.getFullYear(), now.getMonth(), 0)),
+                );
               } else {
-                setFrom(iso(new Date(now.getFullYear(), 0, 1)));
-                setTo(iso(new Date(now.getFullYear(), 11, 31)));
+                setFrom(toIsoDate(new Date(now.getFullYear(), 0, 1)));
+                setTo(toIsoDate(new Date(now.getFullYear(), 11, 31)));
               }
             }}
             style={{
