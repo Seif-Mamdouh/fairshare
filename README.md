@@ -61,7 +61,9 @@ Open a group → **Group settings → Agent connections → Set up an agent**. A
 FAIRSHARE_URL=https://your-app.vercel.app FAIRSHARE_AGENT_KEY=your-private-key npm run mcp
 ```
 
-Do not put secrets in a shell history. Prefer client secret configuration or environment injection for real keys. The command above illustrates variable names only. MCP has `get_group_context`, `submit_receipt`, and `get_receipt_status`. The command starts the optional local stdio bridge. For direct remote connections, use the hosted `https://fairshare-five-chi.vercel.app/api/mcp` endpoint with OAuth or a group agent Bearer key; [provider-specific setup](docs/MCP_PROVIDERS.md) covers Codex, Claude Code, Gemini CLI and Grok API.
+Do not put secrets in a shell history. Prefer client secret configuration or environment injection for real keys. The command above illustrates variable names only and starts the optional local stdio bridge. For direct remote connections, use the hosted `https://fairshare-five-chi.vercel.app/api/mcp` endpoint with OAuth or a group agent Bearer key; [provider-specific setup](docs/MCP_PROVIDERS.md) covers Codex, Claude Code, Gemini CLI and Grok API.
+
+Both transports expose the same eleven [MCP tools](docs/AGENT_API.md#mcp-integration): `get_group_context`, `submit_receipt`, `get_receipt_status`, `list_receipt_drafts`, `finalize_receipts`, `list_receipts`, `update_receipt_draft`, `reject_receipt_draft`, `update_expense`, `void_expense`, and `create_receipt_upload_link`.
 
 ## Verify
 
