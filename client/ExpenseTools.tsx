@@ -8,6 +8,7 @@ import {
   parseMoney,
   money,
   itemizedSplits,
+  formatMinorDecimal,
 } from "../shared/domain";
 import { parseReceiptText } from "../shared/receipt-scan";
 import { scanReceipt } from "./ocr";
@@ -69,12 +70,12 @@ export function ExpenseTools({
       );
     setForm((f: any) => ({
       ...f,
-      amount: (total / 100).toFixed(2),
+      amount: formatMinorDecimal(total),
       splitMode: "Exact",
       participants: splits.map((s) => s.memberId),
       audience: "Selected people",
       exact: Object.fromEntries(
-        splits.map((s) => [s.memberId, (s.amountMinor / 100).toFixed(2)]),
+        splits.map((s) => [s.memberId, formatMinorDecimal(s.amountMinor)]),
       ),
       itemization,
       conversion: undefined,
@@ -102,7 +103,7 @@ export function ExpenseTools({
       title: draft.title || f.title,
       ...(!lockedAmount && draft.amountMinor
         ? {
-            amount: (draft.amountMinor / 100).toFixed(2),
+            amount: formatMinorDecimal(draft.amountMinor),
             conversion: undefined,
             itemization: undefined,
           }
@@ -113,12 +114,12 @@ export function ExpenseTools({
       setItems(
         draft.items.map((i) => ({
           label: i.label,
-          amount: (i.amountMinor / 100).toFixed(2),
+          amount: formatMinorDecimal(i.amountMinor),
           memberIds: form.participants || group.members.map((m: any) => m.id),
         })),
       );
-    setTax((draft.taxMinor / 100).toFixed(2));
-    setTip((draft.tipMinor / 100).toFixed(2));
+    setTax(formatMinorDecimal(draft.taxMinor));
+    setTip(formatMinorDecimal(draft.tipMinor));
     setMessage(
       "Receipt draft read. Check the description, total and date; use Itemize to review each detected item. Nothing has been saved.",
     );
@@ -263,10 +264,11 @@ export function ExpenseTools({
                   if (!Number.isFinite(r) || r <= 0)
                     throw new Error("Enter a positive exchange rate.");
                   const converted = Math.round(original * r);
-                  parseMoney((converted / 100).toFixed(2));
+                  const amount = formatMinorDecimal(converted);
+                  parseMoney(amount);
                   setForm((f: any) => ({
                     ...f,
-                    amount: (converted / 100).toFixed(2),
+                    amount,
                     conversion: {
                       currency,
                       amountMinor: original,
