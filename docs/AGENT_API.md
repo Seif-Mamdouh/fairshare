@@ -113,7 +113,7 @@ The supplied SDK-based adapter remains available and connects to the REST endpoi
 }
 ```
 
-Alternatively set the project working directory and run `npm run mcp`. No logs are written to stdout except MCP messages. The local adapter exposes the same ten tools as hosted MCP. Any compatible client may use it. Claude desktop/custom tool setups and Grok agent runtimes require their own respective tool configuration; the application does not claim automatic access to every consumer chat product.
+Alternatively set the project working directory and run `npm run mcp`. No logs are written to stdout except MCP messages. The local adapter exposes the same eleven tools listed under [MCP integration](#mcp-integration). Any compatible client may use it. Claude desktop/custom tool setups and Grok agent runtimes require their own respective tool configuration; the application does not claim automatic access to every consumer chat product.
 
 ## Agent instruction
 
