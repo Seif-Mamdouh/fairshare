@@ -8,7 +8,6 @@ import {
   parseMoney,
   money,
   itemizedSplits,
-  weightedSplit,
 } from "../shared/domain";
 import { parseReceiptText } from "../shared/receipt-scan";
 import { scanReceipt } from "./ocr";

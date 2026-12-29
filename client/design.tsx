@@ -20,7 +20,6 @@ export const palette = {
   rule: "#B9B7AA",
   green: "#1D3822",
   // The receipt pink: the one accent, for the thing to look at.
-  lime: "#F5BBB2",
   pink: "#F5BBB2",
   pale: "#ECE8DB",
   red: "#A63A2B",
@@ -153,27 +152,6 @@ export function Brand({
         </Text>
       )}
     </View>
-  );
-}
-
-export function Eyebrow({
-  children,
-  light = false,
-}: {
-  children: React.ReactNode;
-  light?: boolean;
-}) {
-  return (
-    <Text
-      style={{
-        fontSize: 10,
-        letterSpacing: 2,
-        fontWeight: "700",
-        color: light ? "#DCEAC8" : palette.green,
-      }}
-    >
-      {children}
-    </Text>
   );
 }
 

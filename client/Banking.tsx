@@ -18,7 +18,7 @@ const tidy = (raw: string) => {
 };
 import { PlaidConnect } from "./PlaidConnect";
 import { ExpenseEditor } from "./ExpenseEditor";
-import { equalSplit, parseMoney, money, expenseSchema } from "../shared/domain";
+import { money } from "../shared/domain";
 export function Banking({ user, groups, onImported }: any) {
   const [state, setState] = useState<any>(null),
     [transactions, setTransactions] = useState<any[]>([]),
@@ -192,7 +192,7 @@ export function Banking({ user, groups, onImported }: any) {
               api("/bank/link-token", "POST", { platform, consent })
             }
             complete={async (publicToken: string, id: string) => {
-              const link = await api("/bank/link/" + id + "/complete", "POST", {
+              await api("/bank/link/" + id + "/complete", "POST", {
                 publicToken,
               });
               await reload();
