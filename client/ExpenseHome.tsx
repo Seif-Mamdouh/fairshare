@@ -4,14 +4,13 @@ import {
   Animated,
   Text,
   Pressable,
-  ScrollView,
   TextInput,
   StyleSheet,
   useWindowDimensions,
 } from "react-native";
 import { C, icon, Button } from "./components";
 import { ExpenseCharts, ExpenseSearch } from "./ExpenseInsights";
-import { Brand, useEntrance, serif, mono, display, sans } from "./design";
+import { Brand, useEntrance, serif, display, sans } from "./design";
 import { money } from "../shared/domain";
 import {
   expenseImpact,
@@ -19,44 +18,6 @@ import {
   expenseDate,
 } from "../shared/presentation";
 import { agentConnectionLabel } from "../shared/onboarding";
-const categoryIcons: Record<string, string> = {
-  "Food & drink": "coffee",
-  Groceries: "shopping-cart",
-  Transport: "truck",
-  Stay: "home",
-  Shopping: "gift",
-  Other: "file-text",
-};
-// Neutral tiles: colour is reserved for money and for the one thing to look at.
-const colors = ["#ECE8DB", "#E4E0D2", "#ECE8DB", "#E4E0D2", "#ECE8DB"];
-// A group's mark: its initial, set like a ledger tab.
-const monogram = (name: string) => (name.trim()[0] || "?").toUpperCase();
-function Tile({ group, size = 48 }: any) {
-  return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        backgroundColor: C.pale,
-        borderWidth: 1,
-        borderColor: C.rule,
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <Text
-        style={{
-          fontFamily: display,
-          fontSize: size * 0.46,
-          fontWeight: "500",
-          color: C.ink,
-        }}
-      >
-        {monogram(group.name)}
-      </Text>
-    </View>
-  );
-}
 /** Every amount in the app: tabular figures of the text face; green when it is owed to you. */
 function Figure({ minor, currency, size = 18, signed = false, tone }: any) {
   const colour = tone || (signed && minor > 0 ? C.green : C.ink);
@@ -78,44 +39,6 @@ function Figure({ minor, currency, size = 18, signed = false, tone }: any) {
     </Text>
   );
 }
-/** A person: always a disc, so people and groups (squares) never look alike. */
-function Person({ name, size = 28 }: any) {
-  return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: C.pale,
-        borderWidth: 1,
-        borderColor: C.rule,
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <Text style={{ fontSize: size * 0.43, fontWeight: "600", color: C.ink }}>
-        {(name || "?")[0].toUpperCase()}
-      </Text>
-    </View>
-  );
-}
-/** The logo's split disc, filled to the part of an expense that is yours. */
-function Share({ part, size = 18 }: any) {
-  const pct = Math.max(0, Math.min(1, part || 0)) * 100;
-  return (
-    <View
-      style={
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor: C.line,
-          backgroundImage: `conic-gradient(${C.green} ${pct}%, ${C.line} 0)`,
-        } as any
-      }
-    />
-  );
-}
 const listNames = (names: string[]) =>
   !names.length
     ? "Just you so far"
@@ -125,18 +48,6 @@ const listNames = (names: string[]) =>
         names.slice(0, -1).join(", ") +
         " and " +
         names[names.length - 1];
-function IconButton({ name, label, onPress, color = C.ink }: any) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={h.iconButton}
-    >
-      {icon(name, 23, color)}
-    </Pressable>
-  );
-}
 function Balance({ amount, currency, large = false }: any) {
   return (
     <View style={{ alignItems: "flex-end" }}>
@@ -1162,9 +1073,6 @@ export function ExpenseHome({
                           )
                           .slice(0, 5)
                           .map((a: any) => {
-                            const payer = a.g.members.find(
-                              (m: any) => m.id === a.item.paid_by,
-                            );
                             return (
                               <Pressable
                                 key={a.item.id}
