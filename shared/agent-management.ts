@@ -13,14 +13,14 @@ const equalMembers = z
   .refine((ids) => new Set(ids).size === ids.length, "Members must be unique")
   .optional();
 // Null explicitly clears expense metadata when switching from itemized splits.
-export const expenseChangesSchema = expenseSchema
+const expenseChangesSchema = expenseSchema
   .partial()
   .extend({
     itemization: expenseSchema.shape.itemization.unwrap().nullable().optional(),
     conversion: expenseSchema.shape.conversion.unwrap().nullable().optional(),
   })
   .strict();
-export const draftChangesSchema = expenseSchema
+const draftChangesSchema = expenseSchema
   .omit({ itemization: true, conversion: true })
   .partial()
   .extend({ notes: z.string().max(2000).optional() })

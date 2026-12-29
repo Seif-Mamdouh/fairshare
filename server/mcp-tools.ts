@@ -9,7 +9,7 @@ import {
   voidExpenseSchema,
 } from "../shared/agent-management";
 
-export type AgentCall = (
+type AgentCall = (
   path: string,
   method?: string,
   body?: unknown,

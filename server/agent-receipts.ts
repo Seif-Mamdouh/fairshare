@@ -43,7 +43,7 @@ function expenseView(e: any) {
     revision: hash(JSON.stringify([e.id, fields, !!e.voided_at])),
   };
 }
-export function receiptView(r: any) {
+function receiptView(r: any) {
   return {
     id: r.id,
     payload: r.payload,

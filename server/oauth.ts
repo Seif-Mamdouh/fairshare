@@ -9,7 +9,7 @@ import { z, ZodError } from "zod";
 import type { Database } from "./db";
 import { hash, token } from "./auth";
 
-export const MCP_SCOPE = "receipts";
+const MCP_SCOPE = "receipts";
 export const oauthPublicPaths = new Set([
   "/.well-known/oauth-protected-resource",
   "/.well-known/oauth-protected-resource/api/mcp",
@@ -40,7 +40,7 @@ export function oauthIssuer(
     );
   return url.origin;
 }
-export function validRedirect(value: string) {
+function validRedirect(value: string) {
   try {
     const url = new URL(value);
     return (

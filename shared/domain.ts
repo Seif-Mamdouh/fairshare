@@ -8,8 +8,8 @@ export const categories = [
   "Shopping",
   "Other",
 ] as const;
-export type Member = { id: string; name: string; user_id?: string };
-export type Split = { memberId: string; amountMinor: number };
+type Member = { id: string; name: string; user_id?: string };
+type Split = { memberId: string; amountMinor: number };
 export const moneySchema = z.number().int().positive().max(100_000_000);
 const date = z
   .string()
@@ -19,7 +19,7 @@ const date = z
       !isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v,
     "Use a valid calendar date",
   );
-export const itemizationSchema = z
+const itemizationSchema = z
   .object({
     items: z
       .array(
@@ -37,7 +37,7 @@ export const itemizationSchema = z
     tipMinor: z.number().int().min(0).max(100_000_000),
   })
   .strict();
-export const conversionSchema = z
+const conversionSchema = z
   .object({
     currency: z.enum(currencies),
     amountMinor: moneySchema,

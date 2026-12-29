@@ -1,4 +1,4 @@
-export type ExpenseFilter = {
+type ExpenseFilter = {
   text?: string;
   category?: string;
   from?: string;

@@ -12,7 +12,7 @@ const publishableKey = (
   process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || ""
 ).trim();
 /** A malformed key is ignored rather than allowed to crash the app at startup. */
-export const clerkEnabled = /^pk_(test|live)_\S+$/.test(publishableKey);
+const clerkEnabled = /^pk_(test|live)_\S+$/.test(publishableKey);
 if (publishableKey && !clerkEnabled)
   console.warn(
     "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY is not a Clerk publishable key; Clerk sign-in is off.",
