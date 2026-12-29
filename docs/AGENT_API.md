@@ -63,12 +63,12 @@ Use `list_receipts` (`POST /receipts/list`) with `{}` or an optional `status` (`
 
 All management mutations require `userConfirmed:true` from the user’s instruction and `expectedRevision` from a fresh read. Use the **receipt revision** for drafts and the **expense revision** for posted bills. Revisions represent current content, including lifecycle state. A changed record returns 409; reread and review before retrying. Requests already matching the current result safely return `replayed:true` without overwriting anything. Row locks serialize mutations against app approval and voiding.
 
-| MCP tool | REST POST path | Additional fields | Result |
-| --- | --- | --- | --- |
-| `update_receipt_draft` | `/receipts/update` | `receiptId`, `changes`, optional `equalSplitMemberIds` | Corrects a pending draft; preserves ID, source ID and image. Does not post it. |
-| `reject_receipt_draft` | `/receipts/reject` | `receiptId` | Rejects a pending draft, including unwanted `-v2` duplicates. Keeps its history. |
-| `update_expense` | `/expenses/update` | `expenseId`, `changes`, optional `equalSplitMemberIds` | Corrects an active own posted expense in place and updates balances. |
-| `void_expense` | `/expenses/void` | `expenseId` | Removes an own posted expense from balances, preserving its record and receipt. |
+| MCP tool               | REST POST path     | Additional fields                                      | Result                                                                           |
+| ---------------------- | ------------------ | ------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `update_receipt_draft` | `/receipts/update` | `receiptId`, `changes`, optional `equalSplitMemberIds` | Corrects a pending draft; preserves ID, source ID and image. Does not post it.   |
+| `reject_receipt_draft` | `/receipts/reject` | `receiptId`                                            | Rejects a pending draft, including unwanted `-v2` duplicates. Keeps its history. |
+| `update_expense`       | `/expenses/update` | `expenseId`, `changes`, optional `equalSplitMemberIds` | Corrects an active own posted expense in place and updates balances.             |
+| `void_expense`         | `/expenses/void`   | `expenseId`                                            | Removes an own posted expense from balances, preserving its record and receipt.  |
 
 `changes` is a patch: only supplied fields change. Expense fields are title, amountMinor, paidBy, splits, category, spentOn, itemization and conversion; null clears itemization/conversion. Draft changes support the basic expense fields plus notes. Source ID, group, receipt image and provenance are not editable through these tools. Empty changes are allowed only with equalSplitMemberIds.
 

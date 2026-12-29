@@ -76,14 +76,7 @@
           },
           "currency": {
             "type": "string",
-            "enum": [
-              "USD",
-              "EUR",
-              "GBP",
-              "CAD",
-              "AUD",
-              "EGP"
-            ]
+            "enum": ["USD", "EUR", "GBP", "CAD", "AUD", "EGP"]
           },
           "paidBy": {
             "type": "string"
@@ -110,10 +103,7 @@
             "maxItems": 100,
             "items": {
               "type": "object",
-              "required": [
-                "memberId",
-                "amountMinor"
-              ],
+              "required": ["memberId", "amountMinor"],
               "properties": {
                 "memberId": {
                   "type": "string"
@@ -142,10 +132,7 @@
       "FinalizeReceipts": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "receiptIds",
-          "userConfirmed"
-        ],
+        "required": ["receiptIds", "userConfirmed"],
         "properties": {
           "receiptIds": {
             "type": "array",
@@ -197,10 +184,7 @@
                   "maximum": 100000000
                 }
               },
-              "required": [
-                "memberId",
-                "amountMinor"
-              ],
+              "required": ["memberId", "amountMinor"],
               "additionalProperties": false
             },
             "minItems": 1,
@@ -252,11 +236,7 @@
                           "maxItems": 100
                         }
                       },
-                      "required": [
-                        "label",
-                        "amountMinor",
-                        "memberIds"
-                      ],
+                      "required": ["label", "amountMinor", "memberIds"],
                       "additionalProperties": false
                     },
                     "minItems": 1,
@@ -273,11 +253,7 @@
                     "maximum": 100000000
                   }
                 },
-                "required": [
-                  "items",
-                  "taxMinor",
-                  "tipMinor"
-                ],
+                "required": ["items", "taxMinor", "tipMinor"],
                 "additionalProperties": false
               },
               {
@@ -292,14 +268,7 @@
                 "properties": {
                   "currency": {
                     "type": "string",
-                    "enum": [
-                      "USD",
-                      "EUR",
-                      "GBP",
-                      "CAD",
-                      "AUD",
-                      "EGP"
-                    ]
+                    "enum": ["USD", "EUR", "GBP", "CAD", "AUD", "EGP"]
                   },
                   "amountMinor": {
                     "type": "integer",
@@ -317,10 +286,7 @@
                   },
                   "source": {
                     "type": "string",
-                    "enum": [
-                      "Frankfurter",
-                      "Manual"
-                    ]
+                    "enum": ["Frankfurter", "Manual"]
                   }
                 },
                 "required": [
@@ -372,10 +338,7 @@
                   "maximum": 100000000
                 }
               },
-              "required": [
-                "memberId",
-                "amountMinor"
-              ],
+              "required": ["memberId", "amountMinor"],
               "additionalProperties": false
             },
             "minItems": 1,
@@ -414,11 +377,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "pending",
-              "approved",
-              "rejected"
-            ]
+            "enum": ["pending", "approved", "rejected"]
           }
         },
         "additionalProperties": false
@@ -479,11 +438,7 @@
             "const": true
           }
         },
-        "required": [
-          "receiptId",
-          "expectedRevision",
-          "userConfirmed"
-        ],
+        "required": ["receiptId", "expectedRevision", "userConfirmed"],
         "additionalProperties": false
       },
       "UpdateExpense": {
@@ -542,11 +497,7 @@
             "const": true
           }
         },
-        "required": [
-          "expenseId",
-          "expectedRevision",
-          "userConfirmed"
-        ],
+        "required": ["expenseId", "expectedRevision", "userConfirmed"],
         "additionalProperties": false
       }
     }
@@ -658,9 +609,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "name"
-                ],
+                "required": ["name"],
                 "properties": {
                   "name": {
                     "type": "string",
@@ -722,19 +671,13 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "jsonrpc",
-                  "method"
-                ],
+                "required": ["jsonrpc", "method"],
                 "properties": {
                   "jsonrpc": {
                     "const": "2.0"
                   },
                   "id": {
-                    "type": [
-                      "string",
-                      "integer"
-                    ]
+                    "type": ["string", "integer"]
                   },
                   "method": {
                     "type": "string"
@@ -759,11 +702,7 @@
                       "const": "2.0"
                     },
                     "id": {
-                      "type": [
-                        "string",
-                        "integer",
-                        "null"
-                      ]
+                      "type": ["string", "integer", "null"]
                     },
                     "result": {
                       "type": "object"
@@ -814,9 +753,7 @@
             "agentKey": []
           },
           {
-            "mcpOAuth": [
-              "receipts"
-            ]
+            "mcpOAuth": ["receipts"]
           }
         ]
       },
@@ -843,9 +780,7 @@
             "agentKey": []
           },
           {
-            "mcpOAuth": [
-              "receipts"
-            ]
+            "mcpOAuth": ["receipts"]
           }
         ]
       },
@@ -872,9 +807,7 @@
             "agentKey": []
           },
           {
-            "mcpOAuth": [
-              "receipts"
-            ]
+            "mcpOAuth": ["receipts"]
           }
         ]
       }
@@ -946,9 +879,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "redirect_uris"
-                ],
+                "required": ["redirect_uris"],
                 "properties": {
                   "client_name": {
                     "type": "string",
@@ -973,10 +904,7 @@
                   "grant_types": {
                     "type": "array",
                     "items": {
-                      "enum": [
-                        "authorization_code",
-                        "refresh_token"
-                      ]
+                      "enum": ["authorization_code", "refresh_token"]
                     }
                   }
                 }
@@ -1102,10 +1030,7 @@
             "application/x-www-form-urlencoded": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "grant_type",
-                  "resource"
-                ],
+                "required": ["grant_type", "resource"],
                 "properties": {
                   "grant_type": {
                     "type": "string"
@@ -1171,9 +1096,7 @@
             "application/x-www-form-urlencoded": {
               "schema": {
                 "type": "object",
-                "required": [
-                  "token"
-                ],
+                "required": ["token"],
                 "properties": {
                   "token": {
                     "type": "string"
@@ -1265,20 +1188,13 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": [
-                    "receipts"
-                  ],
+                  "required": ["receipts"],
                   "properties": {
                     "receipts": {
                       "type": "array",
                       "items": {
                         "type": "object",
-                        "required": [
-                          "id",
-                          "status",
-                          "expenseId",
-                          "replayed"
-                        ],
+                        "required": ["id", "status", "expenseId", "replayed"],
                         "properties": {
                           "id": {
                             "type": "string",
@@ -1518,9 +1434,7 @@
               "schema": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": [
-                  "receiptId"
-                ],
+                "required": ["receiptId"],
                 "properties": {
                   "receiptId": {
                     "type": "string",

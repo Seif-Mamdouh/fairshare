@@ -9,6 +9,9 @@
     "dev": "concurrently -k \"npm:api:dev\" \"npm:web\"",
     "api:dev": "tsx watch server/local.ts",
     "build": "expo export --platform web",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "db:migrate": "tsx scripts/migrate.ts",
@@ -45,6 +48,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.14",
+    "@eslint/js": "^9.39.5",
     "@types/express": "^5.0.5",
     "@types/node": "^22.0.0",
     "@types/pg": "^8.15.6",
@@ -52,9 +56,12 @@
     "@types/supertest": "^6.0.3",
     "@vercel/routing-utils": "^6.6.1",
     "concurrently": "^9.2.1",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
     "supertest": "^7.1.4",
     "tsx": "^4.20.6",
-    "typescript": "~5.9.2"
+    "typescript": "~5.9.2",
+    "typescript-eslint": "^8.77.0"
   },
   "engines": {
     "node": ">=22"

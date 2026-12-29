@@ -140,12 +140,10 @@ export function installOAuth(app: Express, d: Dependencies) {
             .status(error.status)
             .json({ error: error.code, error_description: error.message });
         if (error instanceof ZodError)
-          return res
-            .status(400)
-            .json({
-              error: "invalid_request",
-              error_description: "Malformed OAuth parameters",
-            });
+          return res.status(400).json({
+            error: "invalid_request",
+            error_description: "Malformed OAuth parameters",
+          });
         next(error);
       });
     };
@@ -215,17 +213,15 @@ export function installOAuth(app: Express, d: Dependencies) {
           JSON.stringify(data.grant_types),
         ],
       );
-      res
-        .status(201)
-        .json({
-          ...data,
-          scope,
-          client_id: id,
-          client_id_issued_at: Math.floor(Date.now() / 1000),
-          ...(secret
-            ? { client_secret: secret, client_secret_expires_at: 0 }
-            : {}),
-        });
+      res.status(201).json({
+        ...data,
+        scope,
+        client_id: id,
+        client_id_issued_at: Math.floor(Date.now() / 1000),
+        ...(secret
+          ? { client_secret: secret, client_secret_expires_at: 0 }
+          : {}),
+      });
     }),
   );
   app.get(
