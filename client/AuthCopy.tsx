@@ -3,7 +3,13 @@ import { Text } from "react-native";
 import { C } from "./components";
 import { serif } from "./design";
 
-export function AuthHeading({ title, intro }: { title: string; intro: string }) {
+export function AuthHeading({
+  title,
+  intro,
+}: {
+  title: string;
+  intro: string;
+}) {
   return (
     <>
       <Text
